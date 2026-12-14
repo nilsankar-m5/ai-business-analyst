@@ -1,24 +1,24 @@
-# AI Business Analyst Home Generator
+# AI Business Analyst Figma Generator
 
-This local development plugin creates one editable 1440 × 900 Home frame and an adjacent component library on the active Figma Design page.
+The existing development plugin generates the editable Home, component library, 11 additional application screens and two representative states. Every application frame is 1440 × 900. The menu entry retains its original name, **AI Business Analyst — Home Generator**.
 
-## Register and run in Figma Desktop
+## Update the existing Figma Desktop registration
 
-1. Open **AI Business Analyst — UI Design** in Figma Desktop with edit access. Activate the page where Home should appear.
-2. Open the Figma menu and choose **Plugins → Development → New Plugin…**. Choose **Figma Design** if prompted, enter a temporary name, choose the **Run once** template, and save the scaffold in a separate folder. Open its generated `manifest.json` and copy the `id` string. Figma assigns this ID.
-3. In this repository, open [manifest.json](manifest.json). Replace only `REPLACE_WITH_FIGMA_GENERATED_ID` with that exact ID, keeping the quotes. Keep [code.js](code.js) beside the manifest.
-4. If the scaffold was registered automatically, you can keep that registration and copy the configured manifest and code.js into the scaffold folder, replacing the generated files. Reopen the design file and skip step 5. If you prefer to run directly from the repository and Figma rejects a duplicate registration, go to **Plugins → Manage plugins**, select **Development**, and remove only the temporary scaffold registration before retrying step 5.
-5. Choose **Plugins → Development → Import new plugin from manifest…** and select this repository's `design/figma-plugin/manifest.json`.
-6. Choose **Plugins → Development → AI Business Analyst — Home Generator**. Figma should select and zoom to the Home frame after generation.
+1. Locate the folder used by the approved M2 registration. If you used the original Figma scaffold folder to resolve the M2 TypeScript error, use that same folder.
+2. If the registration points to the repository’s `design/figma-plugin/` folder, the updated files are already in place. Otherwise copy this folder’s [code.js](code.js) and [manifest.json](manifest.json) into the existing registration folder, replacing the matching files. Keep them together and retain the existing manifest ID. The entry point is `code.js`.
+3. Quit and reopen Figma Desktop so it reloads the local entry point. Open **AI Business Analyst — UI Design** with edit access and activate the page containing the approved Home and library.
+4. Run **Plugins → Development → AI Business Analyst — Home Generator**. Review the new screens in rows to the right of the existing canvas. The plugin selects the first generated screen.
+5. If the existing development entry is absent, choose **Plugins → Development → Import new plugin from manifest…** and select the existing plugin’s updated manifest. Then run the same menu entry.
 
-[Figma development setup](https://help.figma.com/hc/en-us/articles/360042786733-Create-a-classic-plugin-for-development) · [Manage local plugins](https://help.figma.com/hc/en-us/articles/360042293714-Manage-classic-plugins-as-a-developer) · [Manifest fields](https://developers.figma.com/docs/plugins/manifest/)
+[Figma development plugin setup](https://help.figma.com/hc/en-us/articles/360042786733-Create-a-classic-plugin-for-development)
 
 ## Review in Figma
 
-- Confirm that Home measures 1440 × 900 and that the component library sits outside the screen.
-- Inspect text, vector icons, Auto Layout groups, and the Sidebar and Header instances. Check the design at 100% for clipped text and overlap, including after a font fallback.
-- Run the same registration again on the same page. It should select the existing Home without creating a second screen. Repeat on another page only if you want a separate copy.
-- If you remove Home and rerun it on that page, the generator uses the existing library. Keep its four named master components available for regeneration.
-- Compare the visible labels and illustrative values with the [design specification](../design-specification.md).
+- Confirm the existing Home and library preserve their edits. Inspect Sidebar and Header instances on new screens and compare them with the approved exports.
+- Review the 13 new frames at 100%. Check native text and vector editability, alignment, table columns, chart labels and any font fallback.
+- Verify Data Quality presents approval before applying transformations to a derived copy. Confirm the AI Consultant depicts an insufficient-data reply and the connection state shows both providers with a masked key.
+- Run again on the same page. The completion message should report that the screens exist and the canvas should keep the same set of frames.
+- For a regeneration check, use a disposable copy of the page. Remove one generated M3 frame and rerun. The replacement appears to the right of existing canvas content.
+- If execution fails, check the local manifest entry point and the Figma development console. Inter loads first, followed by Roboto or Arial if necessary.
 
-If import fails, confirm the ID came from Figma and the two plugin files are adjacent. If generation fails, open the Figma development console and review the error. Font loading tries Inter, Roboto, then Arial.
+See the [design specification](../design-specification.md) for screen inventory and sample data definitions.
