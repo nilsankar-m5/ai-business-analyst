@@ -4,7 +4,7 @@
 
 | Area | Technology and role |
 | --- | --- |
-| Browser | Next.js App Router, React and JavaScript for routes and UI. Tailwind CSS maps approved Figma tokens. Recharts displays chart-ready series. Lucide React provides consistent icons. |
+| Browser | Next.js App Router, React and JavaScript for routes and UI. Tailwind CSS maps approved Figma tokens. Recharts displays chart-ready series. Lucide React provides consistent icons. Motion is approved for short UI transitions via motion/react with reduced-motion support. |
 | API | Python, Flask and Flask-CORS. Pydantic v2 validates API boundaries, tool arguments, evidence and AI response structure. |
 | Analytics | Pandas and NumPy for analytical processing. Openpyxl reads XLSX workbooks. |
 | Persistence | Python's built-in sqlite3, repository classes and the local filesystem. |

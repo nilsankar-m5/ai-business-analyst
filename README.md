@@ -1,6 +1,6 @@
 # AI Business Analyst
 
-**Under development · M5 Application Foundation**
+**Under development · M6 Frontend Interface**
 
 A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Challenge.
 
@@ -9,6 +9,10 @@ A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Chall
 AI Business Analyst is a planned local-first application for understanding business performance, investigating potential contributing factors, finding risks and opportunities, and making informed decisions from structured business data.
 
 It is designed primarily for small business owners, startup founders, business managers and MBA students. Business analysts, data analysts, consultants and researchers are secondary users.
+
+## Current implementation
+
+The local frontend includes the application shell and all twelve workspace, intelligence and management routes. Home displays live Flask and SQLite status. Workspace and intelligence screens, chart and report previews, and the AI Connection panel use illustrative data or local controls. Data processing, generated reports and provider or cloud connections are planned work. See the [M6 verification log](codex-evidence/03-build/M6.5-task-log.md).
 
 ## Planned capabilities
 
@@ -26,7 +30,7 @@ The initial target is a browser-based application running locally, with no requi
 
 ## Development setup
 
-M5 provides a temporary browser diagnostic for the Flask API and SQLite connection. The approved product UI and business features are planned for later milestones. Use Windows PowerShell with Node.js 24.22.1, npm 12.2.3 and Python 3.14.9, the versions verified for this checkpoint.
+Use Windows PowerShell with Node.js 24.22.1, npm 12.2.3 and Python 3.14.9, the versions verified for this checkpoint.
 
 In a terminal at the repository root, create the backend virtual environment and start Flask.
 
@@ -48,7 +52,7 @@ Copy-Item .env.example .env.local
 npm run dev
 ~~~
 
-Copy the template only when creating a new local configuration. Open http://127.0.0.1:3000 to see the backend and database status. The API base URL is public browser configuration and should contain only the loopback URL. Runtime datasets, databases, secrets and private environment files stay local.
+Copy the template only when creating a new local configuration. Open http://127.0.0.1:3000 to open the workspace. Home shows the backend and database status. The API base URL is public browser configuration and should contain only the loopback URL. Runtime datasets, databases, secrets and private environment files stay local.
 
 For verification, run `.venv/Scripts/python.exe -m pytest -q` from backend and `npm run lint` from frontend. Run `npm run build` with the Next.js development server stopped. See the [M5 verification log](codex-evidence/03-build/M5-task-log.md).
 
