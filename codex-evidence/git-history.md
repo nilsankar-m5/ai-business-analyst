@@ -81,3 +81,18 @@
 - Verification: 42 relative links verified, 9 Mermaid diagrams reviewed statically, and Git whitespace checks passed. Mermaid rendering remains unverified. Application testing was outside M4.
 - Approval: Engineer and Consultant reviewed and approved M4.
 - Outcome: Architecture and implementation roadmap recorded in the milestone commit.
+
+
+## M5 — Frontend, Backend and Database Foundation
+
+- Lifecycle stage: Build
+- Objective: Establish and verify the local Next.js, Flask and SQLite foundation.
+- Foundation implementation: Engineer and Consultant. Codex reviewed, corrected and verified the checkpoint.
+- Commit hash: 1166a33b21946d18eb1ff4ee26b5a86da9c74062
+- Commit message: feat: establish frontend backend and database foundation
+- Author: nilsankar-m5 <368226792+nilsankar-m5@users.noreply.github.com>
+- Branch: main
+- Commit timestamp: 2026-12-15T21:09:22+05:30
+- Change statistics: 28 files changed, 8273 insertions, 1 deletion.
+- Verification: Eight backend tests passed, frontend lint and production build passed, and dependency checks passed after the ESLint peer correction.
+- Evidence: [M5 task log](03-build/M5-task-log.md).
