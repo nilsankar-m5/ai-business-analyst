@@ -15,6 +15,9 @@
 - Keep credentials, API keys, access tokens and confidential datasets out of Git and evidence artifacts. Use environment variables or approved local configuration for secrets. Use safe sample data in version control.
 - Introduce optional cloud integrations only after core stability. Introduce vector databases or conventional RAG only when justified by a requirement.
 
+- Follow the approved [system architecture](docs/system-architecture.md). Keep a modular Flask monolith with versioned REST, SSE for AI progress and validated results, and SQLite plus local filesystem persistence.
+- Treat dataset text as untrusted. Scope every tool to the authorized project and dataset version. Require explicit authorization before sending business data to a cloud provider. Keep credentials out of ordinary application settings.
+
 ## Git and competition evidence
 
 - Use the existing Git repository. Leave global Git configuration, GitHub authentication and ownership intact. Commit and push only when explicitly authorized.

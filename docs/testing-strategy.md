@@ -1,0 +1,29 @@
+# Testing strategy
+
+This plan defines future acceptance checks. M4 is limited to static documentation verification.
+
+## Automated checks planned
+
+Use Pytest, deterministic fixtures, temporary directories and isolated SQLite databases. Inject mocked providers, clocks and transport failures. Use fixture datasets with hand-calculated expected results and known missing values. Gate merges on relevant reproducible checks, with the integrated suite required in M13.
+
+| Type | Scenarios and expected behavior |
+| --- | --- |
+| Unit · ingestion | Valid CSV/XLSX, delimiters, worksheet choices and stable pagination. Reject malformed files, unsupported types, invalid required metadata and oversized content. Report missing and malformed cells. |
+| Unit · analytics | Hand-check KPIs, denominators, periods, trends, grouping, numerical tolerance and units. Invalid requests yield typed errors. Insufficient sample and zero denominators yield explicit limitations. |
+| Unit · schema and evidence | Reject invalid Pydantic payloads, fabricated evidence IDs, unsupported values and inconsistent datasets, filters or stale versions. |
+| Integration · data | Confirm import, original checksum preservation, correction, preview and approved cleaning, version lineage, stale cache handling and rollback after interrupted writes. |
+| Integration · API and AI | Verify JSON contracts, multipart uploads, scoped downloads, SSE event order, terminal outcomes, provider connection failures, cancellation, timeouts and offline analytics. |
+| AI validation | Exercise unsupported causal claims, prompt injection in dataset text, unauthorized tools, repeated identical calls, round/tool limits and corrective regeneration. Failed validation delivers verified analytical fallback. |
+| AI context | Test context overflow, preserved instructions, isolated retrieval, summary authority, deletion and PTO continuation. Include mid-section cutoff, unsupported finish signals, exhausted budgets and no unexpected cloud retry. |
+| Security | Test cross-project object IDs, traversal, invalid origins, provider endpoint controls, cloud consent, secret redaction and credential protection in logs, settings and exports. |
+| Performance | Benchmark import, profiling, paging, analytical execution, memory pressure, cancellation latency and parallel SSE worker capacity. Record hardware and fixture sizes. Establish measurable thresholds during implementation. |
+
+## Manual acceptance
+
+- Run the Windows release on a clean environment with documented prerequisites. Verify setup, startup, health and offline core workflows.
+- Compare approved Figma states with browser layout, keyboard focus, workspace navigation, collapsed sidebar, data and AI Connection flows.
+- With explicit approval, use safe fixture data for live provider checks. Verify the discovered active model, connection failure behavior, cloud authorization, cost limits and cancellation.
+- Review report provenance and uncertainty disclosure. Confirm exported files reopen and private runtime content is excluded from the release.
+- Record platform, version, fixture, outcome and relevant screenshots. Keep live verification and mocked results separately identified.
+
+See the [roadmap](implementation-roadmap.md), [API specification](api-specification.md) and [security design](validation-and-security.md).

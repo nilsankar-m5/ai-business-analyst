@@ -1,0 +1,17 @@
+# Technology stack
+
+## Approved stack
+
+| Area | Technology and role |
+| --- | --- |
+| Browser | Next.js App Router, React and JavaScript for routes and UI. Tailwind CSS maps approved Figma tokens. Recharts displays chart-ready series. Lucide React provides consistent icons. |
+| API | Python, Flask and Flask-CORS. Pydantic v2 validates API boundaries, tool arguments, evidence and AI response structure. |
+| Analytics | Pandas and NumPy for analytical processing. Openpyxl reads XLSX workbooks. |
+| Persistence | Python's built-in sqlite3, repository classes and the local filesystem. |
+| AI | Requests for Ollama and the OpenAI SDK for OpenAI. Custom Python orchestration owns budgets, tools and evidence validation. |
+| Runtime | python-dotenv for local environment configuration. Waitress for Windows-compatible Flask release deployment. |
+| Quality and workflow | Pytest, Figma, Markdown and Mermaid, Git and GitHub. |
+
+REST and Server-Sent Events are the approved transports. Django, PostgreSQL, MongoDB, Redis, LangChain, vector databases, Docker, Kubernetes, Celery and WebSockets are outside the approved stack. Google Drive API and Google OAuth 2.0 are optional future integrations.
+
+During M5 the Engineer and Consultant verify supported Node.js and Python versions, choose compatible package versions, record reproducible install commands and define loopback startup ports. M15 verifies the Windows package and documents prerequisites, setup.bat and start.bat. See the [roadmap](implementation-roadmap.md).

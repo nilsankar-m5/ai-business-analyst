@@ -1,6 +1,6 @@
 # AI Business Analyst
 
-**Under development · M1 Understand**
+**Under development · M4 System Architecture**
 
 A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Challenge.
 
@@ -24,6 +24,12 @@ The selected stack is Next.js with JavaScript, a Flask REST API, Python and Pand
 
 The initial target is a browser-based application running locally, with no required registration, cloud hosting or external database. A runnable local package through GitHub Releases is the preferred release approach.
 
-See [project requirements](docs/project-requirements.md) and the [M1 evidence log](codex-evidence/01-understand/task-log.md).
+## Architecture and planning
+
+- Product and design [Project requirements](docs/project-requirements.md) · [Approved Figma specification](design/design-specification.md)
+- System and implementation [System architecture](docs/system-architecture.md) · [Technology stack](docs/technology-stack.md) · [API specification](docs/api-specification.md) · [Project structure](docs/project-structure.md)
+- Data and analytics [Data architecture](docs/data-architecture.md) · [Analytical engine](docs/analytical-engine.md)
+- AI and security [AI architecture](docs/ai-architecture.md) · [Context and memory](docs/context-and-memory.md) · [Validation and security](docs/validation-and-security.md)
+- Delivery and verification [Implementation roadmap](docs/implementation-roadmap.md) · [Testing strategy](docs/testing-strategy.md) · [M4 evidence log](codex-evidence/02-plan/M4-task-log.md)
 
 [Project website](https://nilsankar.vercel.app/) · [GitHub repository](https://github.com/nilsankar-m5/ai-business-analyst)

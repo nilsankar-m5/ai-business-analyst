@@ -1,0 +1,35 @@
+# Implementation roadmap
+
+M1–M3 are complete. M4 is the current Plan checkpoint awaiting Engineer review. M5 environment setup and initialization are performed manually by the Engineer and Consultant after explicit authorization. Tests and documentation accompany every implementation change.
+
+| Milestone and lifecycle | Depends on | Acceptance criteria and completion gate |
+| --- | --- | --- |
+| M1 Project Understanding · Understand | Project brief | Requirements, exclusions and evidence recorded. Completed checkpoint. |
+| M2 Design System · Plan | M1 | Editable Home and reusable components reviewed in Figma. Completed checkpoint. |
+| M3 Complete UI/UX · Plan | M2 | Screen inventory, approved design exports and editable backup recorded. Completed checkpoint. |
+| M4 System Architecture · Plan | M1–M3 | Complete linked architecture, contracts, tests and roadmap. Engineer review and Git checkpoint pending. |
+| M5 Environment and Application Foundation · Build | M4 approval and explicit authorization | Verify prerequisites, initialize Next.js and Python virtual environment, install approved dependencies, initialize SQLite and demonstrate frontend-to-API health. Record reproducible setup. |
+| M6 Frontend Implementation · Build | M5, M3 | Reuse tokens and shared components, implement all approved routes, sidebar states and AI Connection panel. Review against Figma with fixtures. |
+| M7 Data Management Engine · Build | M5, M6 | Import, profile and explore CSV/XLSX; detect quality issues; preview and confirm versioned cleaning. Verify preservation and isolation. |
+| M8 Analytical Engine · Build | M7 | Implement statistics, KPIs, trends, comparisons, correlations, outliers and evidence; connect Analytics Studio. Pass deterministic fixtures. |
+| M9 AI Provider Integration · Build | M5, M6 | Implement Ollama and OpenAI adapters, selection, streaming and cancellation; integrate connection panel. Pass mock and opt-in provider checks. |
+| M10 Agentic AI Engine · Build | M8, M9 | Implement Pydantic tool schemas, registry/executor, orchestration, context, token budgets, memory, PTO and validation. Pass guardrail fixtures. |
+| M11 Business Intelligence Modules · Build | M10 | Integrate AI Insights, potential root cause, risk, opportunities and AI Consultant. Demonstrate grounded and insufficient-evidence responses. |
+| M12 Executive Reports and Settings · Build | M7, M11 | Generate and export reports, persist settings, manage storage, privacy and credentials. Verify scoped downloads. |
+| M13 System Integration and Testing · Test | M6–M12 | Run integrated offline, provider mock, security and performance suites and manual acceptance. Resolve or explicitly disposition failures. |
+| M14 Engineering Review and Refinement · Review | M13 | Review architecture, risks, usability and changes. Close or document findings and rerun affected tests. |
+| M15 Documentation and Runnable Release · Document, Ship | M14 | Complete user/setup docs and release notes. Verify a Windows GitHub release on a clean environment using documented prerequisites, setup.bat and start.bat. |
+| M16 Automation and Competition Submission · Automate | M15 | Verify repeatable checks and submission artifacts. Confirm official requirements and complete authorized submission. |
+
+~~~mermaid
+flowchart LR
+    M1 --> M2 --> M3 --> M4 --> M5 --> M6 --> M7 --> M8
+    M6 --> M9
+    M8 --> M10
+    M9 --> M10
+    M10 --> M11 --> M12 --> M13 --> M14 --> M15 --> M16
+~~~
+
+The competition evidence package requires a public GitHub repository, meaningful commits, AGENTS.md, automated tests, a Codex Evidence Pack and a runnable release or live application. Preserve evidence by lifecycle stage. Exclude confidential employer code, customer data and credentials. The planning estimate is approximately 3 January 2027, pending official confirmation. Review submission logistics before scheduling release and submission.
+
+See [testing strategy](testing-strategy.md) and the [M4 evidence log](../codex-evidence/02-plan/M4-task-log.md).
