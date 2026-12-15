@@ -22,11 +22,19 @@ Proposed modules are schema_validator.py, numerical_validator.py, evidence_valid
 
 | Boundary | Control |
 | --- | --- |
-| Browser to Flask | Loopback bind, validate Host and allowed origins, restrict Flask-CORS to configured origins, apply request limits and require an origin-bound local session or token for protected operations. Exact bootstrap and CSRF strategy are implementation decisions. |
-| Project and storage | Authorize scoped IDs on every lookup and download. Constrain resolved paths beneath managed roots and account for traversal, symlinks and Windows reparse points. Keep originals immutable and use derived copies only with approval. |
+| Browser to Flask | The dataset API binds to loopback, validates Host, restricts CORS to the frontend origins and caps request bodies. Mutations require the non-simple `X-Local-Action: 1` header and reject any supplied unapproved Origin. |
+| Project and storage | Authorize scoped IDs on every lookup and download. Constrain resolved paths beneath managed roots and account for traversal, symlinks and Windows reparse points. Never modify user sources or protected imported copies. Verify source checksums and write approved transformations as new Parquet versions. |
 | Dataset to agent | Treat cells, headers and imported notes as untrusted. Delimit them, minimize their presence in context and enforce tool and project authorization outside the LLM. |
 | Provider endpoints | Constrain Ollama to approved local destinations initially. Validate configured URLs and redirects so provider settings cannot expose unrestricted outbound requests. Keep OpenAI traffic on the approved provider endpoint and require explicit consent before including business data. Disclose scope and redact or minimize payloads. |
 | Secrets and diagnostics | Keep credentials out of ordinary SQLite settings, source, logs, SSE and reports. Return masked status only. Redact diagnostics and return stable error codes rather than stack traces or private paths. The credential store and retention policy are implementation decisions. |
 | Export and release | Scope report downloads, set safe filenames and media types, sanitize content for the selected format, and exclude private outputs and runtime artifacts from release packages and Git. |
 
 See the [data lifecycle](data-architecture.md), [provider architecture](ai-architecture.md) and [security test plan](testing-strategy.md).
+
+## Dataset API in M7.6–M7.7
+
+The trusted-local model permits local CLI clients to omit Origin when they send the mutation header. The header is a browser cross-origin control and carries no identity. The backend assumes local processes and the configured frontend origins are trusted. User accounts and remote deployment are outside this boundary.
+
+Upload limits apply to actual file bytes and separately to total multipart bytes. Request-local file objects close on teardown and import staging is removed on exit. A retry resends the browser file. Dataset error responses omit private paths, stack traces and submitted cell content. The API returns project-scoped data, and protected versions and sources remain under managed storage.
+
+Cleaning previews use a process-local HMAC secret and random nonce. Their signatures bind project, dataset, source version and checksum, the active version at review, an operation digest and expiry. The database transaction checks active version and successful confirmation replay state. Preview samples stay bounded and the service retains no DataFrame or preview object between requests.

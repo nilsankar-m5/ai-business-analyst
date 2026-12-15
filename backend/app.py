@@ -1,3 +1,4 @@
+import os
 import sqlite3
 
 from flask import Flask, jsonify
@@ -8,22 +9,29 @@ from database.connection import (
     initialize_database,
 )
 
+from api.datasets import dataset_api
+from services.dataset_quality import DatasetQuality
+from services.dataset_storage import DatasetStorage
+from services.import_validation import ImportLimits
+
 app = Flask(__name__)
+app.config["TRUSTED_HOSTS"] = ["localhost", "127.0.0.1", "::1"]
+LOCAL_ORIGINS = ("http://localhost:3000", "http://127.0.0.1:3000")
 
 # Allow requests from the local Next.js frontend
 CORS(
     app,
     resources={
         r"/api/*": {
-            "origins": [
-                "http://localhost:3000",
-                "http://127.0.0.1:3000",
-            ]
+            "origins": LOCAL_ORIGINS
         }
     },
 )
 
 initialize_database()
+storage = DatasetStorage(limits=ImportLimits(max_file_bytes=int(os.environ.get("DATASET_MAX_FILE_BYTES", "100000000"))))
+quality = DatasetQuality(storage, preview_ttl_seconds=int(os.environ.get("CLEANING_PREVIEW_TTL_SECONDS", "900")))
+app.register_blueprint(dataset_api(storage, quality, LOCAL_ORIGINS))
 
 
 @app.get("/api/v1/health")

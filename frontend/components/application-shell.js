@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChartNoAxesColumnIncreasing, ChevronRight, PanelLeftClose, PanelLeftOpen, Plug, Settings } from "lucide-react";
 import { Button, IconTile, StatusIndicator } from "./ui";
 import AiConnection from "./ai-connection";
+import { WorkspaceSelection } from "@/components/datasets/workspace-context";
 import { ShellControlsContext } from "./shell-controls";
 import { motionTransition } from "@/lib/motion-config";
 import { getNavigationItem, navigation } from "@/lib/navigation";
@@ -153,7 +154,7 @@ export default function ApplicationShell({ children }) {
         <Header item={getNavigationItem(pathname)} />
         <main id="main-content" tabIndex={-1} className="min-w-0 overflow-x-clip px-4 pt-8 pb-12 sm:px-8">
           <ShellControlsContext.Provider value={{ collapsed, setCollapsed: setPreference, openConnection: setConnectionProvider, navigationReady }}>
-            {children}
+            <WorkspaceSelection>{children}</WorkspaceSelection>
           </ShellControlsContext.Provider>
         </main>
         <Footer />

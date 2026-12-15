@@ -1,9 +1,9 @@
 # AI Business Analyst frontend
 
-M6 delivers the Next.js design system, persistent application shell, and all twelve [application routes](../docs/project-structure.md). Workspace, intelligence, and Reports screens use labeled illustrative previews. Data processing, generated reports, provider connections, and cloud integrations are planned for later milestones.
+The Next.js design system, persistent application shell and all twelve [routes](../docs/project-structure.md) remain available. Home shows live backend and SQLite health, project and dataset counts, and recent projects. Data Import supports local CSV and XLSX uploads, worksheet selection and import retries. Data Explorer shows paginated records, versions, profiles and semantic role controls. Data Quality shows findings and reviews cleaning before writing a new version.
 
-Follow the [repository setup](../README.md#development-setup) to run the frontend and Flask locally. Home polls the configured Flask health endpoint and displays actual Flask and SQLite status. AI Connection opens a configuration preview with disabled provider operations. The footer’s Nilsankar’s Lab link opens in a separate tab.
+Project, dataset and version selections carry across workspace screens and survive refresh. Analytics Studio carries that selection and uses labeled illustrative Recharts charts. Intelligence, Reports and AI Connection continue to show illustrative or disabled controls. The Nilsankar’s Lab footer opens in a separate tab.
 
-App Router templates start the 0.9-second page entrance on navigation. The sidebar and header remain mounted, and reduced-motion preferences disable the entrance. Analytics Studio uses Recharts for the sample charts.
+Follow the [repository setup](../README.md#development-setup) to run Next.js and Flask. The route template starts the 0.9-second page entrance on navigation. The sidebar and header remain mounted, and reduced-motion preferences disable the entrance.
 
-Run `npm run lint` and `npm run build` from this directory. See the [design specification](../design/design-specification.md) and [M6 verification log](../codex-evidence/03-build/M6.5-task-log.md).
+Run `npm run lint` and `npm run build` from this directory. See the [design specification](../design/design-specification.md), [API contract](../docs/api-specification.md) and [M7.6–M7.7 verification](../codex-evidence/03-build/M7.6-M7.7-task-log.md).

@@ -10,7 +10,7 @@ M1–M3 are complete. M4 is the current Plan checkpoint awaiting Engineer review
 | M4 System Architecture · Plan | M1–M3 | Complete linked architecture, contracts, tests and roadmap. Engineer review and Git checkpoint pending. |
 | M5 Environment and Application Foundation · Build | M4 approval and explicit authorization | Verify prerequisites, initialize Next.js and Python virtual environment, install approved dependencies, initialize SQLite and demonstrate frontend-to-API health. Record reproducible setup. |
 | M6 Frontend Implementation · Build | M5, M3 | Reuse tokens and shared components, implement all approved routes, sidebar states and AI Connection panel. Review against Figma with fixtures. |
-| M7 Data Management Engine · Build | M5, M6 | Import, profile and explore CSV/XLSX; detect quality issues; preview and confirm versioned cleaning. Verify preservation and isolation. |
+| M7 Data Management Engine · Build complete | M5, M6 | Import, profile and explore CSV/XLSX; detect quality issues; preview and confirm versioned cleaning. Verified preservation and isolation. [M7 evidence](../codex-evidence/03-build/M7.8-task-log.md). |
 | M8 Analytical Engine · Build | M7 | Implement statistics, KPIs, trends, comparisons, correlations, outliers and evidence; connect Analytics Studio. Pass deterministic fixtures. |
 | M9 AI Provider Integration · Build | M5, M6 | Implement Ollama and OpenAI adapters, selection, streaming and cancellation; integrate connection panel. Pass mock and opt-in provider checks. |
 | M10 Agentic AI Engine · Build | M8, M9 | Implement Pydantic tool schemas, registry/executor, orchestration, context, token budgets, memory, PTO and validation. Pass guardrail fixtures. |

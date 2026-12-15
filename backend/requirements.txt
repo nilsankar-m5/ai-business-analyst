@@ -23,6 +23,7 @@ openpyxl==3.1.5
 packaging==26.4
 pandas==3.1.2
 pluggy==1.7.0
+pyarrow==26.0.1
 pydantic==2.14.4
 pydantic_core==2.50.5
 Pygments==2.21.0

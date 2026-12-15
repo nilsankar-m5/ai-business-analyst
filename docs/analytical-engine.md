@@ -12,7 +12,7 @@ flowchart LR
 
 | Capability | Proposed function |
 | --- | --- |
-| Profile and quality | profile_dataset, assess_data_quality |
+| Profile and quality | Implemented in M7.4–M7.5 through profile_dataset and assess_data_quality. See the [methods and limitations](data-architecture.md#profiling-quality-and-cleaning-in-m74m75). |
 | Statistics and KPIs | calculate_statistics, calculate_kpi |
 | Time and comparison | analyze_trends, compare_periods, compare_groups |
 | Correlation and outliers | analyze_correlation, detect_outliers |

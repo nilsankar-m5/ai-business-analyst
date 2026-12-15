@@ -1,30 +1,69 @@
-# Proposed API specification
+# API specification
 
-All paths below are relative to /api/v1. Flask owns request and response schemas using Pydantic v2. IDs are opaque. Project-scoped operations resolve the project from validated request context and check ownership and dataset version on the server.
+Paths are relative to `/api/v1`. Pydantic validates the documented dataset requests and rejects unknown fields. IDs are opaque. A dataset and its versions resolve within the supplied project. State-changing requests require `X-Local-Action: 1`; browser origins must match the configured frontend origins.
 
-## JSON and status contract
+## JSON contract
 
 ~~~json
-{"success":true,"data":{"status":"ok"},"error":null}
+{"success":true,"data":{},"error":null}
 ~~~
 
 ~~~json
-{"success":false,"data":null,"error":{"code":"STALE_DATASET_VERSION","message":"Refresh the dataset before proceeding.","request_id":"req-example"}}
+{"success":false,"data":null,"error":{"code":"INVALID_REQUEST","message":"Check the request fields.","details":{"fields":[{"field":["name"],"rule":"missing"}]}}}
 ~~~
 
-Use 200 for successful reads/actions, 201 for new records, 202 for accepted cancellation, 400 for malformed input, 401/403 for invalid scope credentials or prohibited operations and 404 for missing resources. Scoped ID lookups may return 404 to avoid disclosing existence. Use 409 for version conflicts, 413 for oversized uploads, 415 for unsupported media, 422 for well-formed invalid arguments, 429 for admission limits and 502/503/504 for upstream failure, unavailable service or timeout as applicable. Return sanitized contract errors.
+Responses use 200 for reads and successful updates, and 201 for project creation, import and cleaning confirmation. Dataset endpoints use 400 for malformed input, 403 for forbidden mutations, 404 for missing or out-of-scope resources, 409 for conflicts such as duplicate imports or stale and consumed previews, 413 for oversize, 415 for unsupported media, 422 for invalid data or arguments, and 500 for unexpected processing failures. The optional details are endpoint-specific. File-limit errors include `maximum_size_bytes` and `actual_size_bytes` when known. The early multipart limit reports `maximum_request_bytes` and a null actual size.
+
+## Implemented workspace endpoints
+
+| Method | Path | Request | Success data |
+| --- | --- | --- | --- |
+| GET | /health | None | Successful health reports `{application, backend, database}`. Database unavailability returns 503. |
+| GET | /home/summary | None | `{project_count, dataset_count, recent_projects: Project[]}`, up to five recent projects |
+| GET | /projects | Pagination query | Page of Project |
+| POST | /projects | JSON `{name}` | Project |
+| GET | /projects/{project_id} | Path ID | Project |
+| GET | /projects/{project_id}/summary | Path ID | Project plus `dataset_count` |
+| GET | /datasets/import/options | None | `{formats, encodings, delimiters, max_file_bytes, max_request_bytes}` |
+| POST | /datasets/import/worksheets | Multipart `file` | `{worksheets: string[]}` |
+| POST | /datasets/import | Multipart `file, project_id, name?, worksheet?, encoding?, delimiter?, allow_duplicate?` | `{dataset: Dataset, duplicates: Duplicate[]}` |
+| GET | /datasets | `project_id` plus pagination query | Page of Dataset |
+| GET | /datasets/{id} | `project_id` | Dataset |
+| GET | /datasets/{id}/versions | `project_id` | Version[] |
+| GET | /datasets/{id}/versions/{version_id} | `project_id` plus version path ID | Version |
+| GET | /datasets/{id}/active-version | `project_id` | Active Version |
+| PATCH | /datasets/{id}/active-version | JSON `{project_id, version_id}` | Updated active Version |
+| GET | /datasets/{id}/preview | Version query, pagination and browse options | `{version_id, columns, rows, page, page_size, total, text_character_limit}` |
+| GET | /datasets/{id}/columns | Version query | Column[] in position order |
+| PATCH | /datasets/{id}/columns/role | JSON `{project_id, version_id, column, role}` | `{version_id, column, role}` |
+| GET | /datasets/{id}/profile | Version query | Dataset Profile |
+| GET | /datasets/{id}/profile/columns/{position} | Version query, zero-based position | `{version_id, column: ColumnProfile}` |
+| GET | /datasets/{id}/quality | Version query | Quality |
+| GET | /datasets/clean/options | None | `{operation_schema, roles, preview_ttl_seconds}` |
+| POST | /datasets/{id}/clean | JSON preview or confirm request | Cleaning Preview or newly created Version, respectively |
+| GET | /datasets/{id}/integrity | `project_id` | `{verified: boolean, sha256: string}` for the protected source |
+
+### Request details
+
+- Pagination uses integers `page` (default 1, range 1–250,000) and `page_size` (default 25, range 1–100). Page data is `{items, total, page, page_size}`.
+- A version query is `{project_id, version_id?}`. Omit `version_id` to use the active version. Project and version IDs in request models are 32-character lowercase hex strings. Names are trimmed and limited to 160 characters. Column names are limited to 512 characters.
+- Browse options are `search?` (case-insensitive literal substring across columns), `filter_column?, filter_value?` (both required together, case-insensitive exact text match, empty value matches missing cells), `sort_column?, sort_direction?` (stable, default ascending, `asc|desc`). Search and filter values allow up to 160 characters. Rows are arrays aligned to `columns` and contain JSON scalars or null. Display text is capped at 256 characters per cell. The backend loads the bounded version and applies filters before paging.
+- Import accepts CSV or XLSX. `allow_duplicate` is the multipart string `true` or `false`, default `false`. A duplicate conflict has `error.details.matches`. Choose a worksheet returned by discovery if required. Supported encodings are UTF-8, UTF-8 with BOM, UTF-16, CP1252 and Latin-1. Delimiters are comma, semicolon, tab and pipe. Resend the file after choosing a worksheet or encoding, or consenting to a duplicate. The file default limit is 100,000,000 bytes inclusive. The request cap adds 1,000,000 bytes for multipart overhead.
+- Role correction takes a supported role from `/datasets/clean/options` or null to clear the override.
+- Preview body is `{project_id, version_id?, mode:"preview", operations, sample_size?}`. Sample size defaults to 5 and ranges from 0 to 10. Confirm body is `{project_id, mode:"confirm", operations, preview_token, confirmed:true, activate?:boolean}`. Activation defaults to false. The server publishes the tagged operation JSON schema at `/datasets/clean/options`. Both requests accept 1–20 operations and confirmation must match the reviewed operation sequence.
+
+### Data schemas
+
+- Project has `id, name, created_at, updated_at` strings. Dataset has `id, project_id, name, original_filename, source_format, source_sha256, source_size, worksheet, active_version_id, created_at, updated_at`. The source size is in bytes and worksheet is nullable.
+- Version has `id, dataset_id, version_number, parent_version_id, storage_format, sha256, size_bytes, row_count, column_count, created_at`. Parent ID is nullable and number, size and counts are integers. A Duplicate is `{id, original_filename, source_format, worksheet, parsing_options}`. Column has `version_id, position, name, inferred_type, created_at, semantic_role`, with nullable semantic role.
+- Dataset Profile has `dataset_id, dataset_name, version_id, version_number, row_count, column_count, missing_cells, missing_percentage, duplicate_rows, structure, column_type_distribution, memory_bytes, columns, definitions, limitations`. ColumnProfile has `name, position, physical_type, logical_type, observed_types, non_null_count, missing_count, missing_percentage, unique_count, cardinality, suggested_role, role_reason, corrected_role, effective_role, potential_identifier, numeric_statistics, date_range, most_frequent_values`. Undefined statistics are null and frequency entries are `{value,count}`.
+- Quality has `dataset_id, version_id, row_count, column_count, issues, definitions, limitations`. Each finding is `{code, count, columns, classification, severity, rationale, recommended_action}`, where classification is `confirmed` or `potential`. Counts may overlap and potential findings require human review.
+- Cleaning Preview has `dataset_id, version_id, preview_token, before, after, column_names_before, column_names_after, affected_row_count, affected_records, operations, record_preview_limits`. Before and after summaries contain `rows, columns, missing_cells, duplicate_rows`. Operations contain `kind, affected_rows`. Affected records have `row_position, before, after`, with null for an absent record and samples capped at 12 columns and 160 text characters per cell.
+
+## Proposed later endpoints
 
 | Method | Path | Request and result |
 | --- | --- | --- |
-| GET | /health | Local API readiness and schema status, independent of AI |
-| GET | /projects | Paginated local projects |
-| POST | /projects | Name and metadata → project |
-| POST | /datasets/import | Multipart file, project ID, optional worksheet and import options → dataset or worksheet-selection outcome |
-| GET | /datasets | Project scope and pagination → dataset summaries |
-| GET | /datasets/{id}/preview | Version, page, page size and typed filters → stable rows and column schema |
-| GET | /datasets/{id}/profile | Version → profile and inferred/corrected metadata |
-| GET | /datasets/{id}/quality | Version and issue filters → quality measurements |
-| POST | /datasets/{id}/clean | Version, operation list, preview or confirm mode, and review token on confirmation → proposed impact or new version |
 | POST | /analytics/execute | Dataset ID, version, operation and arguments → structured evidence and series |
 | POST | /ai/connect | Provider and provider-specific configuration → masked connection status and selected model readiness |
 | POST | /ai/test | Provider and temporary or saved configuration → connection diagnostics without sending business data |
@@ -39,11 +78,8 @@ Use 200 for successful reads/actions, 201 for new records, 202 for accepted canc
 | GET | /settings | Sanitized preferences |
 | PATCH | /settings | Explicit mutable settings fields → sanitized preferences |
 
-Additional routes for dataset metadata correction, conversation detail/deletion, report listing and optional model choice from discovered candidates are proposed contract gaps to resolve before their implementing milestones. Schema details and idempotency keys are likewise subject to implementation review.
+### Proposed transport
 
-## Transport contracts
-
-- Uploads use multipart/form-data. Apply content validation and size limits before publishing an import. Return JSON results and errors.
 - Downloads return authorized binary content with explicit Content-Type and safe attachment Content-Disposition. Errors before streaming use the JSON envelope.
 - AI chat and insights use POST with JSON input and a response typed text/event-stream. A browser fetch client reads the response body incrementally. Before opening the stream, reject invalid scope, input or missing cloud authorization as JSON. Once open, send scoped events with run ID, sequence and sanitized payload. Proposed events are started, progress, validated_section, completed, failed and cancelled. A terminal event has exactly one outcome. Optional heartbeats carry no business data.
 - POST cancellation on a separate connection. Closing a stream triggers best-effort cancellation. A dropped stream has an unknown outcome until reconciled. The proposed first iteration avoids automatic resubmission and leaves replay and reconnect semantics open. Size the Waitress worker pool and cap active AI streams to retain capacity for health and cancellation. Test these limits on Windows.

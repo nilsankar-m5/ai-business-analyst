@@ -1,6 +1,7 @@
 import sqlite3
 
 from config import DATABASE_PATH, initialize_storage
+from database.migrations import migrate
 
 
 def get_connection():
@@ -22,6 +23,6 @@ def initialize_database():
 
     try:
         connection.execute("PRAGMA journal_mode = WAL")
-        connection.commit()
+        migrate(connection)
     finally:
         connection.close()

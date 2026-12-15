@@ -18,6 +18,10 @@ Use Pytest, deterministic fixtures, temporary directories and isolated SQLite da
 | Security | Test cross-project object IDs, traversal, invalid origins, provider endpoint controls, cloud consent, secret redaction and credential protection in logs, settings and exports. |
 | Performance | Benchmark import, profiling, paging, analytical execution, memory pressure, cancellation latency and parallel SSE worker capacity. Record hardware and fixture sizes. Establish measurable thresholds during implementation. |
 
+## M7.4–M7.5 backend verification
+
+The synthetic backend workflow imports a dataset, asserts profiling and quality results, previews transformations, confirms a new Parquet version, reopens and profiles that version, and verifies the original SHA-256. Tests also inject publication failure and stale or replayed confirmations while using isolated SQLite and storage. See the [M7.4–M7.5 log](../codex-evidence/03-build/M7.4-M7.5-task-log.md).
+
 ## Manual acceptance
 
 - Run the Windows release on a clean environment with documented prerequisites. Verify setup, startup, health and offline core workflows.

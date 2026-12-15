@@ -1,37 +1,68 @@
 # Data architecture
 
-## Ingestion and versions
+## Implemented in M7.1–M7.3
 
-Validate upload size, file extension and parseable contents. Treat filenames as display metadata and generate internal storage keys. CSV handling must detect or request delimiter and encoding when uncertain. XLSX imports validate workbook structure and identify the selected sheet. Bound archive expansion and parsing work. Read cell values as data, skip executable content and report unavailable formula values. Profile column names, inferred types, nulls and examples. Users can correct column types and supply business context. Preview records with a stable order, explicit version and bounded pagination.
+The application never modifies the user's source file or the protected imported copy. The importer reads the caller's binary stream, writes an exclusive staging copy while calculating SHA-256, validates and parses the staged copy, and publishes the preserved CSV/XLSX under a generated dataset ID. Transformations must operate on a working DataFrame. Explicitly confirmed frames can be saved as new Apache Parquet versions. Earlier versions remain addressable, and activation is explicit.
 
 ~~~mermaid
 flowchart LR
-    Upload["CSV or XLSX upload"] --> Validate["Validate and stage"]
-    Validate --> Original["Immutable original file"]
-    Original --> Profile["Infer schema and profile"]
-    Profile --> Records["SQLite metadata and schema"]
-    Records --> Preview["Versioned page preview"]
-    Preview --> Review["User reviews schema and cleaning"]
-    Review -->|Explicit confirmation| Derived["New derived dataset version"]
-    Derived --> Records
+    Input["CSV or XLSX stream"] --> Stage["Bounded staging and SHA-256"]
+    Stage --> Parse["Validate and parse into a working DataFrame"]
+    Parse --> Publish["Publish source and register initial version"]
+    Publish --> Work["Independent working DataFrame"]
+    Work --> Confirm["Explicit user confirmation"]
+    Confirm --> Version["New Parquet version"]
 ~~~
 
-Cleaning preview calculates impact without publishing a version. Confirmation binds to the exact source version and reviewed operations. Apply validated operations to a derived file and record parent, transformation parameters, checksum and schema revision. A metadata correction that affects calculations also advances analytical version identity. Stage artifacts, publish via same-volume atomic rename, and finalize metadata with short transactions. Because the filesystem and SQLite lack a joint transaction, hide incomplete records and reconcile staged/orphan files after failure. Retried confirmation should resolve to the same committed operation. Keep the original bytes intact.
+## Schema and scope
 
-## Proposed records and storage
-
-| Entity | Responsibility |
+| Table | Responsibility |
 | --- | --- |
-| projects | Owner/workspace scope and project metadata |
-| datasets | Project membership, original file key, active version and import metadata |
-| dataset_versions | Proposed supporting table for immutable version and artifact lineage |
-| dataset_columns | Versioned names, inferred and corrected types, units and semantic roles |
-| analysis_results | Versioned evidence and references to derived artifacts |
-| conversations | Project scope, dataset context and summary metadata |
-| messages | Conversation-scoped turns and evidence references |
-| reports | Project scope, version, artifact key and generation status |
-| settings | Non-secret preferences and credential references where appropriate |
+| schema_migrations | Applied migration versions and timestamps |
+| projects | Project IDs, names and creation/update timestamps |
+| datasets | Project membership, original filename, source key, size, checksum, resolved parse settings, worksheet and active version |
+| dataset_versions | Immutable artifact keys, ordinal, parent, checksum, size, format, dimensions and creation time |
+| dataset_columns | Version-scoped column position, name, inferred type and creation time |
 
-Use sqlite3 repositories with parameterized queries, transactions, foreign keys enabled per connection, migrations and indexes on ownership, version and list filters. Every lookup resolves project and dataset ownership at the service boundary. Limit access to managed paths. Files under runtime storage include originals, processed datasets, reports, caches and logs. Exclude them, confidential inputs and credentials from Git. Credential persistence is an implementation decision. See [security](validation-and-security.md).
+The sqlite3 runner executes migration statements and records their versions in one writer transaction. Startup reuses the current database and leaves existing rows intact. Every connection enables foreign keys, and initialization retains WAL. A deferred composite foreign key restricts the active version to its dataset. The parent version foreign key restricts a derived version to a same-dataset parent. Repositories use parameterized SQL and scope lookups by project. Additional future entities include analysis results, conversations, messages, reports and settings.
 
-Materialize DataFrames in memory when needed, subject to size and resource limits. Cache deterministic outputs by project, dataset, version, schema revision, operation version and normalized arguments. Stale results may be retained for historical reports but cannot ground a current-version answer. Size limits, supported dialects, processed file format, retention and cache eviction are implementation decisions. See the [sqlite3 reference](https://docs.python.org/3/library/sqlite3.html).
+## Validation and configured defaults
+
+| Limit | Default |
+| --- | --- |
+| Source file bytes | 100,000,000 (100 MB decimal), inclusive |
+| Multipart overhead allowance for the future endpoint | 1,000,000 bytes, separate from the file limit |
+| XLSX archive expansion | 128,000,000 bytes, up to 2,048 ZIP members, and a 250:1 per-member ratio |
+| Data rows and columns | 250,000 data rows and 512 columns. XLSX coordinates also check the header row. |
+| Working memory estimate | 128,000,000 bytes |
+
+Override limits through ImportLimits. CSV defaults to UTF-8 with optional BOM and recognizes BOM-marked UTF-16. Explicit encoding overrides include CP1252 and Latin-1. Delimiters are comma, semicolon, tab and pipe. Invalid inputs receive structured validation errors. The importer requires unique non-empty headers and at least one data row. XLSX validation checks archive contents and worksheet dimensions before opening the workbook. It uses cached cell values only, disables external links, and requires explicit selection for worksheets when more than one is available. Formula cells without cached values can be blank.
+
+## Storage, integrity and recovery
+
+- Protected sources are stored in storage/datasets/original/<dataset_id>/source.csv or source.xlsx. Parquet versions use storage/datasets/processed/<dataset_id>/<version_id>.parquet. Display filenames never define paths. The service rejects traversal, symbolic links and junctions in managed artifact paths.
+- Source checks read through a read-only stream. Working DataFrames are independent objects. Parquet reads verify SHA-256 and check metadata before decoding. Identical uploads are reported within the project, with a separate same-parse flag covering format and resolved options. The caller explicitly opts in to a separate import.
+- Publication syncs staged file contents and uses an atomic same-directory rename with an existence guard under the SQLite writer lock. SQLite metadata commits after file publication. Failure rolls back metadata and removes the unpublished artifact. The recovery operation acquires the same lock and cleans only recognized unregistered artifacts and staging files, preserving committed artifacts and unrelated files. An interrupted write may leave temporary artifacts until recovery runs.
+- The lock spans staging and parsing in this implementation. Memory caps bound observed structures and estimates rather than guaranteeing a process-wide memory ceiling. Concurrency tuning, retention and quotas remain open.
+
+## Profiling, quality and cleaning in M7.4–M7.5
+
+DatasetQuality loads the scoped source version through the verified storage service. Profiles include actual dimensions, estimated memory, null/blank and exact-duplicate counts, physical/logical types, distinct counts, bounded category frequencies, finite-only statistics and UTC date ranges. Standard deviation uses the sample definition and quartiles use linear interpolation. Undefined statistics are null. Roles are suggested from name tokens or observed structure and can be corrected per version through semantic_role. A correction does not rewrite the artifact and does not propagate automatically to derived versions.
+
+Quality issues report a count, affected column when applicable, severity, rationale and recommended action. Exact repeated rows are counted after the first occurrence. Blank and whitespace-only strings count as missing. Text case variants use trimmed case-folding. Mixed types, duplicate identifiers, constant columns and outliers are context-dependent; the outlier rule uses 1.5-IQR fences on at least four finite values and requires positive IQR. Type expectations based only on inferred roles may produce potential issues. Counts can overlap. No quality score is calculated.
+
+Cleaning accepts an ordered Pydantic-validated batch of one to twenty operations. The service supports row deduplication and missing-value removal, constant fill, mean/median/mode imputation, trimming, case changes, replacement, type conversion, column rename and column removal. Invalid types, ambiguous mode, lossy integer conversions and operations that empty the result are rejected. Preview returns before/after counts and a bounded sample with zero-based source row positions. Samples contain at most ten rows and twelve columns with text truncated to 160 characters.
+
+A signed 15-minute preview binds project, dataset, source version and checksum, current active version and canonical operations. Explicit confirmation recomputes the working result. The writer transaction rechecks the active version, rejects replay and commits the new Parquet version, parent, transformation metadata and optional activation together. The backend never overwrites the protected source or existing versions. A shared preview secret is necessary to carry previews across service instances; instance-generated secrets are the default.
+
+HTTP import, profile, quality and cleaning integration and deletion are later work. When wired, analytical cache keys still need project, dataset, version, schema revision, operation version and normalized arguments. See [API contracts](api-specification.md) and [security](validation-and-security.md).
+
+## REST and browser integration in M7.6–M7.7
+
+Home aggregates real SQLite counts and recent projects. Workspace screens share opaque project, dataset and version IDs across navigation and persist the selection in the browser. Selectors currently display up to the first 100 projects and datasets. Explorer loads page-sized results and bounded display text. Pandas loads the bounded source or Parquet version in Flask before applying record search, filtering and sorting.
+
+Set `DATASET_MAX_FILE_BYTES` before startup to override the 100,000,000-byte default. Flask advertises both file and request caps. Discovery, encoding fallback and duplicate decisions resend the selected file and require no pending upload session. Worksheet discovery and import continue to use the existing XLSX safety limits.
+
+`CLEANING_PREVIEW_TTL_SECONDS` defaults to 900 and accepts 1–3,600. A single Flask or threaded Waitress process shares one secret across requests. A restart or request to another process invalidates outstanding previews and requires a new review. Successful confirmation recomputes the transformation from its checked source version and creates a traceable Parquet child version. The active pointer changes only by explicit request. Integrity verification rehashes the protected import.
+
+See the [implemented API contract](api-specification.md) and [local API safeguards](validation-and-security.md).

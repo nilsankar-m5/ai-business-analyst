@@ -6,7 +6,7 @@
 | --- | --- |
 | Browser | Next.js App Router, React and JavaScript for routes and UI. Tailwind CSS maps approved Figma tokens. Recharts displays chart-ready series. Lucide React provides consistent icons. Motion is approved for short UI transitions via motion/react with reduced-motion support. |
 | API | Python, Flask and Flask-CORS. Pydantic v2 validates API boundaries, tool arguments, evidence and AI response structure. |
-| Analytics | Pandas and NumPy for analytical processing. Openpyxl reads XLSX workbooks. |
+| Analytics | Pandas and NumPy for analytical processing. Openpyxl reads XLSX workbooks. PyArrow reads and writes Apache Parquet for processed dataset versions. |
 | Persistence | Python's built-in sqlite3, repository classes and the local filesystem. |
 | AI | Requests for Ollama and the OpenAI SDK for OpenAI. Custom Python orchestration owns budgets, tools and evidence validation. |
 | Runtime | python-dotenv for local environment configuration. Waitress for Windows-compatible Flask release deployment. |

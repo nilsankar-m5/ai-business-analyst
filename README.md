@@ -1,6 +1,6 @@
 # AI Business Analyst
 
-**Under development · M6 Frontend Interface**
+**Under development · M7 Data Management Engine complete**
 
 A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Challenge.
 
@@ -12,11 +12,10 @@ It is designed primarily for small business owners, startup founders, business m
 
 ## Current implementation
 
-The local frontend includes the application shell and all twelve workspace, intelligence and management routes. Home displays live Flask and SQLite status. Workspace and intelligence screens, chart and report previews, and the AI Connection panel use illustrative data or local controls. Data processing, generated reports and provider or cloud connections are planned work. See the [M6 verification log](codex-evidence/03-build/M6.5-task-log.md).
+The local frontend includes all twelve application routes. Home shows live Flask and SQLite health and project and dataset counts. The workspace imports CSV and XLSX files, browses protected datasets and their versions, and lets users review profiles, quality findings and proposed cleaning. Confirmed cleaning writes a new version with optional activation and preserves the source checksum. Analytics charts remain illustrative, and generated reports and AI or cloud connections are planned. See the [M7 verification and approval](codex-evidence/03-build/M7.8-task-log.md).
 
 ## Planned capabilities
 
-- Import CSV and XLSX files, review inferred dataset information and assess data quality while preserving original files.
 - Explore datasets across industries using descriptive statistics, KPIs and visualizations appropriate to the available data.
 - Generate evidence-based insights, examine potential contributing factors, assess risks and opportunities, and prepare executive reports.
 - Ask business questions in natural language. The AI Business Consultant will use validated results from controlled analytical tools and disclose gaps in the evidence.

@@ -10,7 +10,7 @@ AI Business Analyst is a local-first browser application from Nilsankar's Lab. I
 | Application and API | Flask owns request validation, authorization, orchestration of local services, report delivery and the API contract. The backend is a modular monolith. |
 | Analytical engine | Pure Python operations over validated datasets compute profiles, quality findings, KPIs, comparisons and evidence. |
 | AI orchestration | One controlled Python agent builds context, invokes approved read-only tools, directs provider calls and validates interpretations. |
-| Data and persistence | SQLite stores structured records. Filesystem storage holds datasets, report files, caches and logs. |
+| Data and persistence | SQLite stores structured records. Filesystem storage holds protected original datasets and immutable Parquet versions, with report files, caches and logs under their own roots. |
 
 ~~~mermaid
 flowchart LR

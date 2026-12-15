@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { BarPreview, ScatterPreview } from "@/components/preview/charts";
+import { DatasetSelectors, useWorkspaceData } from "@/components/datasets/workspace-controls";
 import { PreviewSelect } from "@/components/preview/interaction";
 import { EvidenceLink, MetricCards, Panel, PreviewPage } from "@/components/preview/primitives";
 import { depotSla, hoursDistribution, monthlySla, orders } from "@/lib/service-operations-preview";
@@ -15,6 +16,7 @@ const chartTargets = {
 };
 
 export default function AnalyticsStudio() {
+  const model = useWorkspaceData();
   const [selected, setSelected] = useState("Overview");
 
   function chooseChart(option) {
@@ -24,9 +26,10 @@ export default function AnalyticsStudio() {
 
   return (
     <PreviewPage title="Analytics Studio">
-      <Panel title="Analysis configuration">
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          <PreviewSelect label="Dataset" value="Service Operations" />
+      <Panel title="Analysis configuration" description="The selected dataset is workspace context. The charts below remain illustrative until analytics is available.">
+        <DatasetSelectors model={model} />
+        <div className="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
+          <PreviewSelect label="Chart example" value="Service Operations" />
           <PreviewSelect label="Metric" value="Recorded SLA attained" />
           <PreviewSelect label="Group by" value="Depot" />
           <PreviewSelect label="Date filter" value="Apr–May 2026" />
