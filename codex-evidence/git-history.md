@@ -67,3 +67,17 @@
 - Human approval: Accepted as the application design baseline.
 - Outcome: Complete static UI/UX design, reusable components and reproducible Figma design generator established.
 - Git commit status: Successful
+
+## M4 — System Architecture and Technical Planning
+
+- Lifecycle stage: Plan
+- Objective: Establish the approved system architecture, technical contracts, security design, testing strategy and implementation roadmap.
+- Commit hash: 90e8824bfd018b06adbb7beaf4edc542c1a1da2c
+- Commit message: docs: establish system architecture and implementation roadmap
+- Author: nilsankar-m5 <368226792+nilsankar-m5@users.noreply.github.com>
+- Branch: main
+- Commit timestamp: 2026-12-15T20:17:35+05:30
+- Change statistics: 15 files changed, 1156 insertions, 2 deletions.
+- Verification: 42 relative links verified, 9 Mermaid diagrams reviewed statically, and Git whitespace checks passed. Mermaid rendering remains unverified. Application testing was outside M4.
+- Approval: Engineer and Consultant reviewed and approved M4.
+- Outcome: Architecture and implementation roadmap recorded in the milestone commit.
