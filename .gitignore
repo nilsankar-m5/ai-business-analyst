@@ -69,3 +69,11 @@ uploads/
 !datasets/samples/**/*.xlsx
 !docs/**/*.csv
 !docs/**/*.xlsx
+# Application runtime storage
+/storage/
+
+# SQLite database and temporary files
+*.db
+*.db-journal
+*.db-wal
+*.db-shm

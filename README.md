@@ -1,6 +1,6 @@
 # AI Business Analyst
 
-**Under development · M4 System Architecture**
+**Under development · M5 Application Foundation**
 
 A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Challenge.
 
@@ -23,6 +23,35 @@ It is designed primarily for small business owners, startup founders, business m
 The selected stack is Next.js with JavaScript, a Flask REST API, Python and Pandas for analytics, and Ollama and the OpenAI API for AI. Editable static UI designs will use Figma. Project documentation uses Markdown and version control uses Git and GitHub.
 
 The initial target is a browser-based application running locally, with no required registration, cloud hosting or external database. A runnable local package through GitHub Releases is the preferred release approach.
+
+## Development setup
+
+M5 provides a temporary browser diagnostic for the Flask API and SQLite connection. The approved product UI and business features are planned for later milestones. Use Windows PowerShell with Node.js 24.22.1, npm 12.2.3 and Python 3.14.9, the versions verified for this checkpoint.
+
+In a terminal at the repository root, create the backend virtual environment and start Flask.
+
+~~~powershell
+Set-Location backend
+py -3.14 -m venv .venv
+.venv/Scripts/python.exe -m pip install -r requirements.txt
+.venv/Scripts/python.exe app.py
+~~~
+
+Flask listens at http://127.0.0.1:5000. Startup initializes the runtime storage directories and SQLite database under the repository's ignored storage directory. The diagnostic endpoint is http://127.0.0.1:5000/api/v1/health.
+
+In a second terminal at the repository root, configure and start the frontend.
+
+~~~powershell
+Set-Location frontend
+npm ci
+Copy-Item .env.example .env.local
+npm run dev
+~~~
+
+Copy the template only when creating a new local configuration. Open http://127.0.0.1:3000 to see the backend and database status. The API base URL is public browser configuration and should contain only the loopback URL. Runtime datasets, databases, secrets and private environment files stay local.
+
+For verification, run `.venv/Scripts/python.exe -m pytest -q` from backend and `npm run lint` from frontend. Run `npm run build` with the Next.js development server stopped. See the [M5 verification log](codex-evidence/03-build/M5-task-log.md).
+
 
 ## Architecture and planning
 
