@@ -1,5 +1,6 @@
 "use client";
 
+import { connectionLabel, useAiConnection } from "./ai-state";
 import useHealth from "@/hooks/use-health";
 import { Card, ErrorState, LoadingState, StatusIndicator } from "./ui";
 
@@ -14,7 +15,10 @@ const serviceStates = {
 export default function SystemStatus() {
   const { state, message } = useHealth();
   const [backend, database] = serviceStates[state];
-  const rows = [["Local Backend", ...backend], ["AI Provider", "Setup pending", "neutral"], ["Local Database", ...database]];
+  const { status, error } = useAiConnection();
+  const rows = [["Local Backend", ...backend],
+    ["AI Provider", connectionLabel(status, error), status?.active_provider ? "ready" : error || status?.problem ? "warning" : "neutral"],
+    ["Local Database", ...database]];
 
   return (
     <Card title="System status" className="min-h-64">

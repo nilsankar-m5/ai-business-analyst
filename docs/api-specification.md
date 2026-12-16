@@ -76,14 +76,49 @@ Every execution requires explicit `project_id, dataset_id, version_id, operation
 
 Each completed calculation returns a saved snapshot. A valid request with missing, ambiguous or undefined inputs can return 201 with `status: "unavailable"`, a null value and relevant warning codes. Invalid requests and operation limits typically return 422. Absent or out-of-scope resources return 404, checksum failures return 409, and oversized requests or serialized results return 413. A concurrent analytical execution returns 429. Unexpected errors use a sanitized 500. Results are paged with the same page defaults as workspace lists, ordered newest first.
 
+## Implemented AI connection endpoints
+
+All paths below are relative to `/api/v1/ai`. JSON routes use the workspace response envelope. Mutations and diagnostics require `X-Local-Action: 1` and an approved Origin when supplied. The server sets `Cache-Control: no-store`.
+
+| Method | Path | Request and result |
+| --- | --- | --- |
+| GET | /providers | Supported providers, local or cloud mode and default Ollama endpoint |
+| GET | /configuration | Safe non-secret connection preferences |
+| PUT | /configuration | `{provider, endpoint?, remember_openai?, persist?}`; persist defaults to true. Provider changes never connect automatically. |
+| POST | /test | Probe the configured provider with no inference |
+| POST | /connect | Verify availability and use automatic compatibility selection |
+| POST | /disconnect | Prevent new generation on the managed connection |
+| GET | /status | Configured and active provider, state, availability, authentication, selection, inference status, credential mode and last successful catalogue check |
+| GET | /models | Latest model catalogue snapshot for the configured provider |
+| POST | /models/refresh | Refresh discovery and selection for the configured provider |
+| GET | /selection | Latest automatic selection result, or null |
+| GET | /credential | OpenAI credential presence, storage mode and safe warning |
+| PUT | /credential | `{api_key, remember?}`; response exposes safe credential status only |
+| DELETE | /credential | Remove app-held OpenAI credentials |
+| POST | /diagnostics | `{allow_cloud?, max_output_tokens?}`; JSON request ID and normalized result |
+| POST | /diagnostics/stream | Same diagnostic request; UTF-8 SSE body |
+
+Diagnostic prompts are fixed synthetic text. Clients supply neither arbitrary prompts nor a model override. Requests are capped at 4,096 bytes. The diagnostic output limit defaults to 48 and accepts 16–96 tokens, with a 60-second generation budget and one diagnostic slot per Flask process. Repeated paid or partial requests are never retried automatically. Missing OpenAI authorization is HTTP 403, invalid connection state is 409, and a busy diagnostic slot is 429. Catalogue or authentication failures during a connection probe return a structured state and problem.
+
+### Diagnostic SSE protocol
+
+The stream is opened by POST with Fetch, rather than by a reconnecting EventSource. Admission failures are JSON before the stream starts. Each UTF-8 event is named and carries JSON `{request_id, provider, model, data}`, followed by a blank line.
+
+| Event | Data |
+| --- | --- |
+| accepted | Empty object, admitted request with pinned provider/model |
+| started | Empty object, provider generation stage beginning |
+| delta | `{kind, text}`, for text or refusal content |
+| usage | Input, output and total tokens, nullable when unreported |
+| completed | Normalized result, including the provider's final status and reason |
+| failed | Redacted provider problem |
+
+Exactly one terminal event is generated when the connection permits delivery. Provider completion may be partial or refused. The browser decodes bytes incrementally and discards the connection after a terminal event. Missing terminal frames are interruptions. Stopping reception aborts browser Fetch and can release the provider stream when the server observes closure. It does not certify inference termination. [SSE framing and UTF-8](https://html.spec.whatwg.org/multipage/server-sent-events.html) · [Flask streaming](https://flask.palletsprojects.com/en/stable/patterns/streaming/)
+
 ## Proposed later endpoints
 
 | Method | Path | Request and result |
 | --- | --- | --- |
-| POST | /ai/connect | Provider and provider-specific configuration → masked connection status and selected model readiness |
-| POST | /ai/test | Provider and temporary or saved configuration → connection diagnostics without sending business data |
-| GET | /ai/status | Provider, connection state, active model and eligible capabilities |
-| POST | /ai/disconnect | Disconnect selected provider and clear active connection |
 | POST | /ai/chat | Conversation, scope, question and applicable cloud authorization → SSE |
 | POST | /ai/insights | Scope, analysis mode and applicable cloud authorization → SSE |
 | POST | /ai/cancel | Scoped run ID → cancellation status |

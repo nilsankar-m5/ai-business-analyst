@@ -43,3 +43,15 @@ All 149 backend tests passed, including the 115-test baseline. The isolated impo
 ## M8.6–M8.7 integration verification
 
 The complete backend suite passed 155 tests. ESLint and one production build passed. Isolated Chrome verification covered dataset import, all seven analytical operations, all eight chart types, evidence, historical versions, refresh, Flask restart and retry, and reduced motion. See the [execution log and synthetic screenshots](../codex-evidence/03-build/M8.6-M8.7-task-log.md).
+
+## M9.1–M9.3 provider verification
+
+The complete backend suite passed 208 tests, including the 155-test M8 baseline. The OpenAI SDK used an HTTP mock with synthetic credentials and no cloud traffic. Ollama mocks cover endpoint policy, capability metadata, payloads, NDJSON segmentation and interrupted streams. The existing live Ollama service also completed one small non-streamed request and one small streamed request with an installed text model. See the [execution log](../codex-evidence/03-build/M9.1-M9.3-task-log.md).
+
+## M9.4–M9.5 verification
+
+The complete backend suite passed 233 tests, including the 208-test baseline. It exercised actual Windows DPAPI protection and recovery with a synthetic credential, injected replacement failures, checked deterministic model requirements and ranks, and verified lifecycle isolation and mocked OpenAI model listing. The corrected live managed Ollama check selected `llama3.2:3b`, returned READY, and preserved the name/digest inventory across disconnect. See the [execution evidence](../codex-evidence/03-build/M9.4-M9.5-task-log.md).
+
+## M9.6–M9.7 AI REST and browser verification
+
+The full backend suite passed 249 tests, and all four frontend SSE parser tests passed. Dependency consistency, ESLint and the production build passed. Chrome exercised real Ollama through JSON and SSE, mocked OpenAI, credential retention and removal, frontend reception interruption, Flask restart, and core analytics while disconnected. See the [execution evidence and screenshots](../codex-evidence/03-build/M9.6-M9.7-task-log.md).

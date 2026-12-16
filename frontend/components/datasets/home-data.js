@@ -1,6 +1,7 @@
 "use client";
 
 import { Database, FileText, Folder, Plug } from "lucide-react";
+import { connectionLabel, useAiConnection } from "@/components/ai-state";
 import { Card, EmptyState, IconTile } from "@/components/ui";
 import { ResourceState } from "./workspace-controls";
 import { useResource } from "@/hooks/use-workspace-request";
@@ -10,11 +11,12 @@ export function useHomeData() {
 }
 
 export function WorkspaceOverview({ summary }) {
+  const { status, error } = useAiConnection();
   const cards = [
     ["Datasets", Database, summary?.dataset_count],
     ["Analysis Projects", Folder, summary?.project_count],
     ["Generated Reports", FileText, "Unavailable"],
-    ["AI Connection Status", Plug, "Setup pending"],
+    ["AI Connection Status", Plug, connectionLabel(status, error)],
   ];
   return <section aria-labelledby="overview-heading" className="mt-10">
     <h2 id="overview-heading" className="mb-4 text-lg leading-6 font-semibold">Workspace overview</h2>

@@ -74,3 +74,9 @@ Migration 003 adds `analytical_results` and indexes for project, dataset, versio
 Complete, partial and unavailable calculations are saved so users can reopen the exact evidence and warnings. Rejected requests, failed executions and oversized outputs leave no row. Activating a different version leaves previous results associated with the original version. Reopening a result reads its snapshot and does not recalculate it. Execution always recomputes using current version-scoped role metadata. Result caching is deferred because role corrections can change relevant inputs without changing artifact bytes.
 
 The existing application provides no deletion UI or API for datasets or analytical snapshots. Foreign keys restrict deletion of referenced data. There is no automatic cleanup. A future explicit deletion policy must account for dependent evidence and chart snapshots.
+
+## Local AI preferences and credentials
+
+Migration 004 adds a singleton `ai_connection_preferences` row. It holds the provider, loopback endpoint and bounded timeouts, credential storage preference, per-provider model preference lists and selection policy revision as validated JSON. No credential, connection status, catalogue, selected model or inference observation is persisted there. On reconstruction the manager reports configured or disconnected. A fresh connection check is required to create an active connection. REST diagnostic output is transient and is not written to SQLite.
+
+The default credential path is the ignored local `storage/credentials/openai.dpapi` file. This file stores only an atomically published Windows current-user DPAPI blob. Session-only and explicitly supplied environment credentials are kept in the credential service's memory. See the [credential lifecycle](validation-and-security.md#ai-credential-lifecycle).

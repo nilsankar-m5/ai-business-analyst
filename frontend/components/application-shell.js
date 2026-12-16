@@ -7,6 +7,7 @@ import { motion, useReducedMotion } from "motion/react";
 import { ChartNoAxesColumnIncreasing, ChevronRight, PanelLeftClose, PanelLeftOpen, Plug, Settings } from "lucide-react";
 import { Button, IconTile, StatusIndicator } from "./ui";
 import AiConnection from "./ai-connection";
+import { AiConnectionState, connectionLabel, useAiConnection } from "./ai-state";
 import { WorkspaceSelection } from "@/components/datasets/workspace-context";
 import { ShellControlsContext } from "./shell-controls";
 import { motionTransition } from "@/lib/motion-config";
@@ -21,6 +22,9 @@ function subscribeToViewport(callback) {
 }
 
 function Sidebar({ pathname, collapsed, onToggle, onOpenConnection }) {
+  const { status, error } = useAiConnection();
+  const label = connectionLabel(status, error);
+  const tone = status?.active_provider ? "ready" : error || status?.problem ? "warning" : "neutral";
   const ToggleIcon = collapsed ? PanelLeftOpen : PanelLeftClose;
   const toggleLabel = collapsed ? "Expand sidebar" : "Collapse sidebar";
 
@@ -72,19 +76,19 @@ function Sidebar({ pathname, collapsed, onToggle, onOpenConnection }) {
         onClick={onOpenConnection}
         aria-label="Open AI Connection"
         aria-haspopup="dialog"
-        title={collapsed ? "AI Connection · Setup pending" : undefined}
+        title={collapsed ? `AI Connection · ${label}` : undefined}
         className={`relative mt-3 flex shrink-0 items-center rounded-lg border border-outline bg-panel text-left text-muted transition-colors duration-150 hover:bg-selected motion-reduce:transition-none ${collapsed ? "h-10 justify-center" : "min-h-[68px] justify-between gap-3 px-3 py-2"}`}
       >
         {collapsed ? (
           <>
             <Plug size={18} aria-hidden="true" />
-            <span className="absolute top-1.5 right-1.5 size-1.5 rounded-full bg-muted" aria-hidden="true" />
+            <span className={`absolute top-1.5 right-1.5 size-1.5 rounded-full ${tone === "ready" ? "bg-success" : tone === "warning" ? "bg-warning" : "bg-muted"}`} aria-hidden="true" />
           </>
         ) : (
           <>
             <span className="grid gap-1">
               <span className="text-[13px] font-semibold text-foreground">AI Connection</span>
-              <StatusIndicator>Setup pending</StatusIndicator>
+              <StatusIndicator tone={tone}>{label}</StatusIndicator>
             </span>
             <Settings size={18} aria-hidden="true" />
           </>
@@ -126,12 +130,17 @@ function Footer() {
 }
 
 export default function ApplicationShell({ children }) {
+  return <AiConnectionState><Shell>{children}</Shell></AiConnectionState>;
+}
+
+function Shell({ children }) {
   const pathname = usePathname();
   const narrow = useSyncExternalStore(subscribeToViewport, () => window.matchMedia(narrowQuery).matches, () => false);
   const [preference, setPreference] = useState(null);
   const collapsed = preference ?? narrow;
   const reducedMotion = useReducedMotion();
-  const [connectionProvider, setConnectionProvider] = useState(null);
+  const [connectionOpen, setConnectionOpen] = useState(false);
+  const openConnection = () => setConnectionOpen(true);
   const navigationReady = useRef(false);
 
   useEffect(() => {
@@ -149,17 +158,17 @@ export default function ApplicationShell({ children }) {
       <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-10 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2">
         Skip to content
       </a>
-      <Sidebar pathname={pathname} collapsed={collapsed} onToggle={() => setPreference(!collapsed)} onOpenConnection={() => setConnectionProvider("Ollama")} />
+      <Sidebar pathname={pathname} collapsed={collapsed} onToggle={() => setPreference(!collapsed)} onOpenConnection={openConnection} />
       <div className="flex min-w-0 flex-col">
         <Header item={getNavigationItem(pathname)} />
         <main id="main-content" tabIndex={-1} className="min-w-0 overflow-x-clip px-4 pt-8 pb-12 sm:px-8">
-          <ShellControlsContext.Provider value={{ collapsed, setCollapsed: setPreference, openConnection: setConnectionProvider, navigationReady }}>
+          <ShellControlsContext.Provider value={{ collapsed, setCollapsed: setPreference, openConnection, navigationReady }}>
             <WorkspaceSelection>{children}</WorkspaceSelection>
           </ShellControlsContext.Provider>
         </main>
         <Footer />
       </div>
-      {connectionProvider && <AiConnection initialProvider={connectionProvider} onClose={() => setConnectionProvider(null)} />}
+      {connectionOpen && <AiConnection onClose={() => setConnectionOpen(false)} />}
     </motion.div>
   );
 }
