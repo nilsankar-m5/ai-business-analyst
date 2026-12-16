@@ -320,3 +320,20 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Git checkpoint:** Manually completed by the Engineer following a Codex workspace Git permission error.
 - **Verification:** 345 backend tests, 7 SSE parser tests, frontend lint, production build, Chrome end-to-end verification and live Ollama analytical claim validation passed.
 - **Status:** Implementation completed, verified, approved and committed locally.
+
+## M11.1–M11.2 — Shared Business Intelligence Architecture and AI Insights
+
+- **Commit hash:** `effd63cf29aabb097710f6a5ef06026733018965`
+- **Commit message:** `feat: implement shared business intelligence service and AI Insights`
+- **Author:** nilsankar-m5
+- **Branch:** main
+- **Date:** 16 December 2026, 20:47:49 IST
+- **Files changed:** 16
+- **Insertions:** 936
+- **Deletions:** 33
+- **Implementation:** Codex
+- **Review and approval:** Engineer
+- **Git checkpoint:** Manually completed by the Engineer to conserve Codex allowance.
+- **Verification:** 355 backend tests passed, including ten new BI tests. Dependency consistency, whitespace checks and synthetic source integrity verification passed.
+- **Live AI verification:** Ollama granite4.2:3b returned malformed claim envelopes. AI interpretation was withheld, while the deterministic mean revenue of 200.0 remained available and was successfully retrieved from SQLite.
+- **Status:** Intermediate M11 checkpoint completed and committed locally. M11.3–M11.8 remain pending.
