@@ -7,7 +7,7 @@ from time import monotonic
 import openai
 from pydantic import TypeAdapter, ValidationError
 
-from ai.contracts import (MAX_RESPONSE_BYTES, ConnectionResult, GenerationResponse, ModelId, ModelMetadata,
+from ai.contracts import (MAX_RESPONSE_BYTES, AssistantToolTurn, ToolObservation, ConnectionResult, GenerationResponse, ModelId, ModelMetadata,
                           OpenAIConfig, StreamEnd, TextDelta, ToolCall)
 from ai.exceptions import ProviderError, status_error
 from ai.providers.base import Provider, usage
@@ -173,9 +173,26 @@ class OpenAIProvider(Provider):
             warnings=("Model listing verifies account access. Inference capabilities remain unverified.",),
         )
 
+    def _input(self, messages):
+        items = []
+        for message in messages:
+            if isinstance(message, AssistantToolTurn):
+                if message.content:
+                    items.append({"role": "assistant", "content": message.content})
+                for call in message.calls:
+                    if not call.id:
+                        raise ProviderError(self.id, "invalid_request")
+                    items.append({"type": "function_call", "call_id": call.id,
+                                  "name": call.name, "arguments": call.arguments})
+            elif isinstance(message, ToolObservation):
+                items.append({"type": "function_call_output", "call_id": message.call_id, "output": message.content})
+            else:
+                items.append(message.model_dump())
+        return items
+
     def _payload(self, request, start, stream):
         payload = {
-            "model": request.model, "input": [message.model_dump() for message in request.messages],
+            "model": request.model, "input": self._input(request.messages),
             "max_output_tokens": request.max_output_tokens, "store": False,
             "stream": stream, "timeout": self._timeout(self._remaining(start, request.timeout)),
         }

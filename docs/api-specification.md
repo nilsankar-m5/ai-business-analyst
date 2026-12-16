@@ -152,3 +152,23 @@ sequenceDiagram
 ~~~
 
 See [agent execution](ai-architecture.md), [data storage](data-architecture.md) and [browser route mapping](project-structure.md).
+
+## Implemented Agent API in M10.8
+
+The base path is `/api/v1/agent/projects/{project_id}/conversations`. JSON responses use the existing success/data/error envelope.
+
+| Method | Relative path | Result |
+| --- | --- | --- |
+| GET, POST | Base path | List with optional dataset, limit and offset, or create for a scoped dataset |
+| GET, PATCH, DELETE | `/{conversation_id}` | Read, rename or delete a conversation |
+| GET | `/{conversation_id}/messages` | Ordered public messages with limit and before-sequence cursor |
+| POST | `/{conversation_id}/executions` | Admit a question with a request UUID, an existing version ID and explicit cloud approval where applicable |
+| GET | `/{conversation_id}/executions/{execution_id}` | Execution status, verified model identity when available, usage and counters |
+| GET | `/{conversation_id}/executions/{execution_id}/events` | SSE progress with request ID and increasing sequence |
+| POST | `/{conversation_id}/executions/{execution_id}/cancel` | Request cooperative cancellation |
+| GET | `/{conversation_id}/executions/{execution_id}/response` | Persisted validated sections and evidence limitations |
+| GET | `/{conversation_id}/executions/{execution_id}/evidence/{metric_key}` | Bounded version-scoped calculation detail for a published section |
+| GET | `/{conversation_id}/executions/{execution_id}/checkpoint` | Checkpoint status and resume eligibility |
+| POST | `/{conversation_id}/executions/{execution_id}/resume` | Admit a separately authorized execution with a fresh request UUID |
+
+Admission returns 202. Repeating an admitted UUID within its scope returns the existing execution identifier. A different active execution is rejected. Mutations require the local action header. SSE sends progress and publication availability signals, with keepalive comments. Result bodies are available through REST after persistence. The progress buffer is process-local. Persisted status and evidence are available after a process restart.

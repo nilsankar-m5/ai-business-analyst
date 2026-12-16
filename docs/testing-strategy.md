@@ -55,3 +55,27 @@ The complete backend suite passed 233 tests, including the 208-test baseline. It
 ## M9.6–M9.7 AI REST and browser verification
 
 The full backend suite passed 249 tests, and all four frontend SSE parser tests passed. Dependency consistency, ESLint and the production build passed. Chrome exercised real Ollama through JSON and SSE, mocked OpenAI, credential retention and removal, frontend reception interruption, Flask restart, and core analytics while disconnected. See the [execution evidence and screenshots](../codex-evidence/03-build/M9.6-M9.7-task-log.md).
+
+## M10.1 agent contract verification
+
+Fifteen focused contract and state tests passed. The complete backend suite passed 264 tests, including the 249-test baseline. The tests cover trusted scope, normalized errors, transitions, terminal-state protection, counter and budget representation, evidence references and JSON round trips. See the [execution evidence](../codex-evidence/03-build/M10.1-task-log.md).
+
+## M10.2 analytical tool verification
+
+The complete backend suite passed 293 tests, including the 264-test baseline. Tests exercise all ten registered tools, scope and argument validation, in-scope evidence retrieval, unchanged workspace history, response limits, normalized failures and preserved source integrity. Synthetic executor calculations were compared directly with the analytical engine. See the [execution evidence](../codex-evidence/03-build/M10.2-task-log.md).
+
+## M10.3 and M10.4 orchestration verification
+
+Focused tests exercise native and structured tool workflows, provider message order, usage and budget estimates, context trust and source integrity, scope and evidence retrieval, oversized observations, limits, retry and cancellation boundaries. Mocked cloud generation verifies the connection authorization and pinning rules. Live Ollama results are recorded separately. [M10.3–M10.4 execution evidence](../codex-evidence/03-build/M10.3-M10.4-task-log.md).
+
+## M10.5 and M10.6 memory and continuation verification
+
+Synthetic tests exercise migration replay, scoped message and summary persistence, rollback, historical version handling, deletion and evidence survival. Deterministic mocked PTO tests cover clipped native text, truncated structured envelopes, repeat detection, tool-attempt protection, interrupted or unknown termination, timeout and cancellation, cloud authorization, and recovery of deferred checkpoints after reopening SQLite. A separate bounded live Ollama experiment verifies provider-reported output exhaustion and the corresponding checkpoint and continuation boundaries. [Execution evidence](../codex-evidence/03-build/M10.5-M10.6-task-log.md).
+
+## M10.7 claim-validation verification
+
+Synthetic tests cover saved evidence identity, project and immutable-version scope, checksum, revision, metric selection, periods, filters, units, denominators and numerical rounding. Orchestration tests exercise unsupported claims, safe fallback, a single corrective request, cloud authorization, separation of candidate and validated memory, and complete claim validation after PTO. The live Ollama outcome is recorded separately from the mocked tests. [Execution evidence](../codex-evidence/03-build/M10.7-task-log.md).
+
+## M10.8 agent integration verification
+
+Backend tests exercise lifecycle, admission, single-execution limits, publication, evidence scope, cancellation and resume. Browser parser tests cover fragmented UTF-8, request identity, sequence, malformed events, unexpected content and interruption. Isolated browser runs exercise the workspace routes, a controlled analytical provider, and the existing local Ollama service. [M10.8 execution evidence](../codex-evidence/03-build/M10.8-task-log.md).

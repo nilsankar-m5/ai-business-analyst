@@ -12,7 +12,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from analytics.calendar import FREQUENCIES
 from analytics.charts import DERIVED
 from analytics.contracts import (
-    Aggregation, ChartRequest, CorrelationRequest, Filter, GroupComparisonRequest,
+    MAX_SNAPSHOT_BYTES as MAX_RESULT_BYTES, Aggregation, ChartRequest, CorrelationRequest, Filter, GroupComparisonRequest,
     OutlierRequest, PeriodComparisonRequest, StatisticsRequest, TrendRequest, Operation,
 )
 from analytics.diagnostics import MAX_GROUPS
@@ -27,7 +27,6 @@ from services.import_validation import ImportValidationError
 
 
 MAX_REQUEST_BYTES = 128_000
-MAX_RESULT_BYTES = 2_000_000
 OPERATION_LABELS = {
     "statistics": "Descriptive statistics", "kpi": "Business KPI", "trend": "Trend analysis",
     "period_comparison": "Period comparison", "correlation": "Correlation",

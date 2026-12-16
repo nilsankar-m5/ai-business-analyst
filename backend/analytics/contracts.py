@@ -7,6 +7,9 @@ from uuid import UUID
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, StringConstraints
 
 
+MAX_SNAPSHOT_BYTES = 2_000_000
+
+
 Name = Annotated[str, StringConstraints(min_length=1, max_length=512)]
 Id = Annotated[str, StringConstraints(pattern=r"^[0-9a-f]{32}$")]
 Label = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
@@ -158,13 +161,16 @@ class Observations(Contract):
     excluded: int
 
 
+EvidenceOperation = Operation | Literal["profile", "quality"]
+
+
 class Calculation(Contract):
     status: Literal["ok", "partial", "unavailable"]
     project_id: Id
     dataset_id: Id
     version_id: Id
     version_sha256: str
-    operation: Operation
+    operation: EvidenceOperation
     formula_id: str
     method: str
     method_version: str = "1.0.0"

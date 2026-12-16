@@ -222,7 +222,7 @@ class ConnectionManager:
                                 catalogue=catalogue, selection=choice, last_verified_at=datetime.now(UTC))
 
     @contextmanager
-    def _lease(self, messages, options, *, allow_cloud, streaming):
+    def _lease(self, messages, options, *, allow_cloud, streaming, expected_connection=None):
         with self._lock:
             status = self._status
             settings = self._settings
@@ -231,6 +231,8 @@ class ConnectionManager:
             if settings.provider == "openai" and allow_cloud is not True:
                 raise CloudAuthorizationRequired("Authorize this OpenAI diagnostic explicitly.")
             model = status.selection.selected
+            if expected_connection is not None and expected_connection != (status.provider, model.id):
+                raise ConnectionError("The selected provider or model changed.")
             try:
                 request = GenerationRequest(**{**options, "model": model.id, "messages": messages})
             except ValidationError:
@@ -271,8 +273,9 @@ class ConnectionManager:
                 if self._epoch == epoch and self._status.state == "connected":
                     self._status = self._status.model_copy(update={"inference": "verified"})
 
-    def generate(self, messages, *, allow_cloud=False, **options):
-        with self._lease(messages, options, allow_cloud=allow_cloud, streaming=False) as (provider, request, epoch):
+    def generate(self, messages, *, allow_cloud=False, expected_connection=None, **options):
+        with self._lease(messages, options, allow_cloud=allow_cloud, streaming=False,
+                         expected_connection=expected_connection) as (provider, request, epoch):
             response = provider.generate(request)
         self._record_inference(epoch, response.status == "completed")
         return response

@@ -1,6 +1,6 @@
 # AI Business Analyst
 
-**Under development · M9 AI Provider Integration complete**
+**Under development · M10 Agentic AI Engine verified and Engineer-approved**
 
 A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Challenge.
 
@@ -16,14 +16,14 @@ The local frontend includes all twelve application routes. Home shows live Flask
 
 The backend analytical engine calculates descriptive statistics, business KPIs, historical trends, period and group comparisons, correlations, and potential outliers for explicit dataset versions. It also prepares chart-ready data. It returns structured evidence and runs locally without an AI provider. Analytics Studio runs these operations on imported datasets, renders backend chart specifications, and reopens saved analyses with their original dataset version and evidence. See the [M8 verification and approval](codex-evidence/03-build/M8.8-task-log.md).
 
-The AI Connection panel and Settings configure Ollama or OpenAI, select a compatible model and optionally remember an OpenAI key with Windows DPAPI. Home and the sidebar show live connection state. A fixed synthetic diagnostic supports JSON or streaming output. Every OpenAI diagnostic needs separate authorization. Data management and analytics still run independently, and Intelligence and Reports remain previews. See the [M9 verification and approval](codex-evidence/03-build/M9.8-task-log.md).
+The AI Connection panel and Settings configure Ollama or OpenAI, select a compatible model and optionally remember an OpenAI key with Windows DPAPI. Home and the sidebar show live connection state. A fixed synthetic diagnostic supports JSON or streaming output. Every OpenAI diagnostic and Consultant request needs separate authorization. Data management and analytics run independently of the AI connection. See the [M9 verification and approval](codex-evidence/03-build/M9.8-task-log.md).
+
+AI Consultant runs scoped analytical tools, persists local conversations, streams execution progress, and presents validated findings with supporting evidence. The live Chrome verification used Ollama `granite4.2:3b` to calculate and validate mean revenue from a synthetic dataset. AI Insights, Root Cause, Risk Assessment, Opportunities and Reports remain previews. See the [M10 verification and completion evidence](codex-evidence/03-build/M10.9-task-log.md).
 
 ## Planned capabilities
 
 - Explore datasets across industries using descriptive statistics, KPIs and visualizations appropriate to the available data.
 - Generate evidence-based insights, examine potential contributing factors, assess risks and opportunities, and prepare executive reports.
-- Ask business questions in natural language. The AI Business Consultant will use validated results from controlled analytical tools and disclose gaps in the evidence.
-- Configure Ollama or OpenAI for AI features. Core analytics will work without an AI connection.
 
 ## Technology and delivery
 
@@ -69,3 +69,7 @@ For verification, run `.venv/Scripts/python.exe -m pytest -q` from backend and `
 - Delivery and verification [Implementation roadmap](docs/implementation-roadmap.md) · [Testing strategy](docs/testing-strategy.md) · [M4 evidence log](codex-evidence/02-plan/M4-task-log.md)
 
 [Project website](https://nilsankar.vercel.app/) · [GitHub repository](https://github.com/nilsankar-m5/ai-business-analyst)
+
+### AI Consultant
+
+Import a dataset, select its version and connect an eligible AI model through **AI Connection**. Open **AI Consultant** to create or reopen a dataset conversation, ask a question, watch analytical progress and inspect supporting evidence. Findings are presented after evidence validation. Conversations and completed runs are stored locally. A deferred response can offer **Continue Response** when its original model is connected. OpenAI requests require fresh approval before transmitting relevant business context.

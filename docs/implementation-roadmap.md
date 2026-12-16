@@ -1,20 +1,20 @@
 # Implementation roadmap
 
-M1–M3 are complete. M4 is the current Plan checkpoint awaiting Engineer review. M5 environment setup and initialization are performed manually by the Engineer and Consultant after explicit authorization. Tests and documentation accompany every implementation change.
+M1–M9 are complete and published. M10 implementation and verification are Engineer-approved. M10.9 records final verification and the Git publishing checkpoint. Tests and documentation accompany implementation changes.
 
 | Milestone and lifecycle | Depends on | Acceptance criteria and completion gate |
 | --- | --- | --- |
 | M1 Project Understanding · Understand | Project brief | Requirements, exclusions and evidence recorded. Completed checkpoint. |
 | M2 Design System · Plan | M1 | Editable Home and reusable components reviewed in Figma. Completed checkpoint. |
 | M3 Complete UI/UX · Plan | M2 | Screen inventory, approved design exports and editable backup recorded. Completed checkpoint. |
-| M4 System Architecture · Plan | M1–M3 | Complete linked architecture, contracts, tests and roadmap. Engineer review and Git checkpoint pending. |
+| M4 System Architecture · Plan | M1–M3 | Linked architecture, contracts, test strategy and roadmap approved. Completed checkpoint. |
 | M5 Environment and Application Foundation · Build | M4 approval and explicit authorization | Verify prerequisites, initialize Next.js and Python virtual environment, install approved dependencies, initialize SQLite and demonstrate frontend-to-API health. Record reproducible setup. |
 | M6 Frontend Implementation · Build | M5, M3 | Reuse tokens and shared components, implement all approved routes, sidebar states and AI Connection panel. Review against Figma with fixtures. |
 | M7 Data Management Engine · Build complete | M5, M6 | Import, profile and explore CSV/XLSX; detect quality issues; preview and confirm versioned cleaning. Verified preservation and isolation. [M7 evidence](../codex-evidence/03-build/M7.8-task-log.md). |
 | M8 Analytical Engine · Build complete | M7 | Delivered deterministic analytics, analytical REST, version-scoped saved results and live Analytics Studio. [M8 completion evidence](../codex-evidence/03-build/M8.8-task-log.md). |
 | M9 AI Provider Integration · Build complete | M5, M6 | Delivered Ollama and OpenAI adapters, automatic selection, protected credentials, managed connections and diagnostic streaming. Frontend reception can stop. Provider-side cancellation remains deferred. [M9 evidence](../codex-evidence/03-build/M9.8-task-log.md). |
-| M10 Agentic AI Engine · Build | M8, M9 | Implement Pydantic tool schemas, registry/executor, orchestration, context, token budgets, memory, PTO and validation. Pass guardrail fixtures. |
-| M11 Business Intelligence Modules · Build | M10 | Integrate AI Insights, potential root cause, risk, opportunities and AI Consultant. Demonstrate grounded and insufficient-evidence responses. |
+| M10 Agentic AI Engine · Build complete | M8, M9 | Delivered read-only analytical tools, orchestration and token budgets, SQLite memory and PTO, claim validation, versioned Agent REST and SSE, and AI Consultant. [M10 completion evidence](../codex-evidence/03-build/M10.9-task-log.md). |
+| M11 Business Intelligence Modules · Planned | M10 | Implement AI Insights, potential root cause, risk and opportunities. Demonstrate grounded and insufficient-evidence responses. |
 | M12 Executive Reports and Settings · Build | M7, M11 | Generate and export reports, persist settings, manage storage, privacy and credentials. Verify scoped downloads. |
 | M13 System Integration and Testing · Test | M6–M12 | Run integrated offline, provider mock, security and performance suites and manual acceptance. Resolve or explicitly disposition failures. |
 | M14 Engineering Review and Refinement · Review | M13 | Review architecture, risks, usability and changes. Close or document findings and rerun affected tests. |

@@ -80,3 +80,9 @@ The existing application provides no deletion UI or API for datasets or analytic
 Migration 004 adds a singleton `ai_connection_preferences` row. It holds the provider, loopback endpoint and bounded timeouts, credential storage preference, per-provider model preference lists and selection policy revision as validated JSON. No credential, connection status, catalogue, selected model or inference observation is persisted there. On reconstruction the manager reports configured or disconnected. A fresh connection check is required to create an active connection. REST diagnostic output is transient and is not written to SQLite.
 
 The default credential path is the ignored local `storage/credentials/openai.dpapi` file. This file stores only an atomically published Windows current-user DPAPI blob. Session-only and explicitly supplied environment credentials are kept in the credential service's memory. See the [credential lifecycle](validation-and-security.md#ai-credential-lifecycle).
+
+## Conversation memory in migration 005
+
+The migration adds conversations, ordered messages, rolling summaries, agent executions and continuation checkpoints. Conversation ownership is bound to the project and dataset. Execution and message references also carry the immutable version. Foreign keys and the message version guard enforce these relationships. SQLite write transactions protect execution creation with the user turn, outcome persistence, and single-claim continuation lineage.
+
+Conversation deletion cascades to the private messages, summary, execution and checkpoint records. Source datasets and analytical results have independent lifecycles. Messages and checkpoints store scoped evidence references and never duplicate the saved analytical calculations.

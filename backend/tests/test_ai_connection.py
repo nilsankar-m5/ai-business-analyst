@@ -337,9 +337,11 @@ def test_openai_requires_explicit_authorization_and_secrets_stay_out_of_settings
     assert ready.selection.selected.id == NANO and ready.authenticated is True and ready.inference == "untested"
     assert NEW not in ready.model_dump_json() and SYNTHETIC not in ready.model_dump_json()
     with pytest.raises(CloudAuthorizationRequired):
-        manager.generate(MESSAGES)
+        manager.generate(MESSAGES, expected_connection=("openai", NANO))
+    with pytest.raises(ConnectionError):
+        manager.generate(MESSAGES, allow_cloud=True, expected_connection=("ollama", NANO))
     assert fake.generations == []
-    assert manager.generate(MESSAGES, allow_cloud=True).model == NANO
+    assert manager.generate(MESSAGES, allow_cloud=True, expected_connection=("openai", NANO)).model == NANO
     with closing(db_connect()) as db:
         data = db.execute("SELECT preferences_json FROM ai_connection_preferences").fetchone()[0]
         assert SYNTHETIC not in data and NEW not in data and json.loads(data)["remember_openai"] is True

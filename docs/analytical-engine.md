@@ -101,3 +101,17 @@ Scatter takes two columns and samples evenly spaced valid pairs in version order
 The complete backend suite passed 149 tests, including the 115-test M8.1–M8.3 baseline. Isolated workflows verified analytical calculations, chart inputs, version selection, deterministic evidence and original-source SHA-256. See the [M8.1–M8.3 evidence](../codex-evidence/03-build/M8.1-M8.3-task-log.md) and [M8.4–M8.5 evidence](../codex-evidence/03-build/M8.4-M8.5-task-log.md).
 
 M8.6–M8.7 adds the analytical REST API, SQLite result snapshots and Analytics Studio. See the [implemented endpoints](api-specification.md#implemented-analytical-endpoints) and [result lifecycle](data-architecture.md#analytical-result-lifecycle). AI interpretation and forecasting remain outside M8. The consolidated [M8 completion log](../codex-evidence/03-build/M8.8-task-log.md) records Engineer approval and verification.
+
+## Agent tool evidence
+
+M10.2 reuses the analytical engine and the M7 profiling and quality functions for registered read-only agent tools. It stores actual calculations in the existing M8 evidence table with an internal origin marker. Agent snapshots remain outside the Analytics Studio history and are retrieved under the original project, dataset, version and matching evidence IDs and checksum. See the [tool contract and limits](ai-architecture.md#m102-analytical-tool-registry-and-executor).
+
+## Agent observations in M10.3 and M10.4
+
+The orchestrator validates proposals against the offered tool schemas and delegates to the existing executor. It loads scoped evidence snapshots to prepare model observations. Observations preserve calculation status, inputs, units, filters, denominators, warnings and the version hash. Oversized value payloads receive a bounded summary and the full scoped evidence reference. Calculation metadata stays mandatory even when values are summarized. The internal run retains already collected references if a later model request reaches the context limit.
+
+## Claim validation over analytical results
+
+The validator recognizes descriptive count and numeric statistics, business KPI values, period and trend values and changes, and group values and contribution shares. It uses the recorded metric dimension, edited schema scope, formula, filter and warnings. Recorded percentages and percentage-point differences are separate measures. Period-comparison growth uses the baseline value as its denominator. Sample and population statistics retain distinct names and observation bases. Descriptive statistics without stored units remain unit-unspecified.
+
+Values match exactly as decimal representations unless the claim specifies zero through twelve decimal places. In that case the stored value is rounded to that scale with decimal half-even rounding. No relative tolerance or implicit conversion is applied. Zero is distinct from an unavailable result. The original snapshot value and calculation metadata remain in the verified section.

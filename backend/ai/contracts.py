@@ -121,6 +121,25 @@ class Message(Contract):
     content: Annotated[str, StringConstraints(min_length=1, max_length=64_000)]
 
 
+class ToolCall(Contract):
+    id: str | None = None
+    name: FunctionName
+    arguments: str
+
+
+class AssistantToolTurn(Contract):
+    role: Literal["assistant"] = "assistant"
+    content: Annotated[str, StringConstraints(max_length=64_000)] = ""
+    calls: tuple[ToolCall, ...] = Field(min_length=1, max_length=16)
+
+
+class ToolObservation(Contract):
+    role: Literal["tool"] = "tool"
+    name: FunctionName
+    call_id: str | None
+    content: Annotated[str, StringConstraints(min_length=1, max_length=64_000)]
+
+
 def _object_schema(value):
     if value.get("type") != "object":
         raise ValueError("Use a JSON Schema with an object root.")
@@ -148,17 +167,29 @@ class ToolDefinition(Contract):
 
 class GenerationRequest(Contract):
     model: ModelId
-    messages: tuple[Message, ...] = Field(min_length=1, max_length=64)
+    messages: tuple[Message | AssistantToolTurn | ToolObservation, ...] = Field(min_length=1, max_length=64)
     temperature: Annotated[float, Field(ge=0, le=2)] | None = None
     max_output_tokens: Annotated[int, Field(ge=1, le=MAX_OUTPUT_TOKENS)] = 512
     timeout: TimeoutSeconds = 60.0
     structured_output: StructuredOutput | None = None
     tools: tuple[ToolDefinition, ...] = Field(default=(), max_length=16)
+    concise: bool = False
 
     @model_validator(mode="after")
     def validate_payload(self):
         if not any(message.role == "user" and message.content.strip() for message in self.messages):
             raise ValueError("Include a nonblank user message.")
+        pending = []
+        for message in self.messages:
+            if isinstance(message, ToolObservation):
+                if not pending or (message.name, message.call_id) != pending.pop(0):
+                    raise ValueError("Tool observations must match outstanding calls in order.")
+            elif pending:
+                raise ValueError("Tool calls require observations before the next message.")
+            elif isinstance(message, AssistantToolTurn):
+                pending = [(call.name, call.id) for call in message.calls]
+        if pending:
+            raise ValueError("Tool calls require observations before generation.")
         if len({tool.name for tool in self.tools}) != len(self.tools):
             raise ValueError("Tool names must be unique.")
         try:
@@ -174,12 +205,6 @@ class TokenUsage(Contract):
     input_tokens: Count | None = None
     output_tokens: Count | None = None
     total_tokens: Count | None = None
-
-
-class ToolCall(Contract):
-    id: str | None = None
-    name: FunctionName
-    arguments: str
 
 
 class GenerationResponse(Contract):

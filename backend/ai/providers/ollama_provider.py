@@ -9,7 +9,7 @@ from time import monotonic
 import requests
 from pydantic import TypeAdapter, ValidationError
 
-from ai.contracts import (MAX_RESPONSE_BYTES, ConnectionResult, GenerationResponse, ModelCapabilities, ModelId,
+from ai.contracts import (MAX_RESPONSE_BYTES, AssistantToolTurn, ToolObservation, ConnectionResult, GenerationResponse, ModelCapabilities, ModelId,
                           ModelMetadata, OllamaConfig, StreamEnd, TextDelta, ToolCall)
 from ai.exceptions import ProviderError, status_error
 from ai.providers.base import Provider, usage
@@ -286,6 +286,27 @@ class OllamaProvider(Provider):
         return ConnectionResult(provider=self.id, connected=True, status=status, service_version=version,
                                 installed_or_accessible_models=len(rows), model_readiness=readiness, warnings=tuple(warnings))
 
+    @staticmethod
+    def _messages(messages):
+        items = []
+        for message in messages:
+            if isinstance(message, AssistantToolTurn):
+                calls = []
+                for call in message.calls:
+                    try:
+                        arguments = json.loads(call.arguments)
+                    except ValueError:
+                        arguments = {}
+                    function = {"name": call.name, "arguments": arguments if isinstance(arguments, dict) else {}}
+                    calls.append({"function": function, **({"id": call.id} if call.id else {})})
+                items.append({"role": "assistant", "content": message.content, "tool_calls": calls})
+            elif isinstance(message, ToolObservation):
+                items.append({"role": "tool", "tool_name": message.name, "content": message.content,
+                              **({"tool_call_id": message.call_id} if message.call_id else {})})
+            else:
+                items.append(message.model_dump())
+        return items
+
     def _chat_payload(self, request, start, *, stream):
         model = self._show(request.model, self._remaining(start, request.timeout))
         capabilities = model.capabilities
@@ -301,8 +322,10 @@ class OllamaProvider(Provider):
         options = {"num_predict": request.max_output_tokens}
         if request.temperature is not None:
             options["temperature"] = request.temperature
-        payload = {"model": request.model, "messages": [message.model_dump() for message in request.messages],
+        payload = {"model": request.model, "messages": self._messages(request.messages),
                    "options": options, "stream": stream}
+        if request.concise and "thinking" in capabilities.reported_features:
+            payload["think"] = False
         if request.structured_output is not None:
             payload["format"] = request.structured_output.schema_definition
         if request.tools:

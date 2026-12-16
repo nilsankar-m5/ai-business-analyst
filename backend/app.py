@@ -10,6 +10,8 @@ from database.connection import (
 )
 
 from ai.connection import ConnectionManager
+from ai.agent.orchestrator import AgentOrchestrator
+from api.agent import agent_api
 from api.ai import ai_api
 from api.analytics import analytics_api
 from api.datasets import dataset_api
@@ -36,7 +38,9 @@ storage = DatasetStorage(limits=ImportLimits(max_file_bytes=int(os.environ.get("
 quality = DatasetQuality(storage, preview_ttl_seconds=int(os.environ.get("CLEANING_PREVIEW_TTL_SECONDS", "900")))
 app.register_blueprint(dataset_api(storage, quality, LOCAL_ORIGINS))
 app.register_blueprint(analytics_api(storage, LOCAL_ORIGINS))
-app.register_blueprint(ai_api(ConnectionManager(), LOCAL_ORIGINS))
+manager = ConnectionManager()
+app.register_blueprint(ai_api(manager, LOCAL_ORIGINS))
+app.register_blueprint(agent_api(AgentOrchestrator(storage, manager), LOCAL_ORIGINS))
 
 
 @app.get("/api/v1/health")

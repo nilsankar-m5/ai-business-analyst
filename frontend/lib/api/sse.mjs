@@ -1,15 +1,20 @@
 const MAX_STREAM_BYTES = 8_000_000;
 const MAX_EVENTS = 2056;
 const types = new Set(["accepted", "started", "delta", "usage", "completed", "failed"]);
+const agentTerminal = new Set(["completed", "failed", "limit_reached", "cancelled"]);
+const agentTypes = new Set([...agentTerminal, "accepted", "context_preparing", "context_prepared", "model_started",
+  "tool_requested", "tool_started", "tool_completed", "tool_failed", "evidence_collected", "checkpoint_created",
+  "continuation_started", "continuation_deferred", "continuation_limit_reached", "validation_started",
+  "correction_started", "validated_response_available", "cancellation_requested"]);
 
-export async function consumeEvents(body, onEvent, signal) {
+export async function consumeEvents(body, onEvent, signal, agentExecution = null) {
   if (!body) throw new Error("The backend returned no diagnostic stream.");
   const reader = body.getReader();
   const decoder = new TextDecoder("utf-8", { fatal: true });
   const stop = () => { reader.cancel().catch(() => {}); };
   signal?.addEventListener("abort", stop, { once: true });
   let buffer = "", event = "", data = [], size = 0, count = 0;
-  let requestId, provider, stage = "accepted", terminal = false;
+  let requestId, provider, model, sequence = 0, stage = "accepted", terminal = false;
 
   function frame() {
     if (!event && !data.length) return;
@@ -19,18 +24,21 @@ export async function consumeEvents(body, onEvent, signal) {
     } catch {
       throw new Error("The backend sent malformed diagnostic stream data.");
     }
-    if (!types.has(event) || !packet || typeof packet.request_id !== "string" ||
+    if (!(agentExecution ? agentTypes : types).has(event) || !packet || typeof packet.request_id !== "string" ||
       !["ollama", "openai"].includes(packet.provider) || typeof packet.model !== "string" ||
       !packet.data || typeof packet.data !== "object" || Array.isArray(packet.data) ||
       (requestId && (packet.request_id !== requestId || packet.provider !== provider)) ||
-      (stage !== "output" && event !== stage && !(stage === "started" && event === "failed")) ||
-      (stage === "output" && ["accepted", "started"].includes(event)) || ++count > MAX_EVENTS) {
+      (agentExecution ? (packet.request_id !== agentExecution || (model && packet.model !== model) ||
+        packet.data.sequence !== ++sequence || "text" in packet.data || "answer" in packet.data) :
+        ((stage !== "output" && event !== stage && !(stage === "started" && event === "failed")) ||
+         (stage === "output" && ["accepted", "started"].includes(event)))) || ++count > MAX_EVENTS) {
       throw new Error("The backend sent an invalid diagnostic stream event.");
     }
     requestId ??= packet.request_id;
     provider ??= packet.provider;
+    model ??= packet.model;
     stage = event === "accepted" ? "started" : "output";
-    terminal = ["completed", "failed"].includes(event);
+    terminal = agentExecution ? agentTerminal.has(event) : ["completed", "failed"].includes(event);
     onEvent(event, packet);
     event = "";
     data = [];

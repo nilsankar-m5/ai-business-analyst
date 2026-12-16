@@ -9,8 +9,10 @@ AI Business Analyst is a local-first browser application from Nilsankar's Lab. I
 | Presentation | Next.js renders the approved workspace, intelligence and management screens. The browser sends REST requests, renders data and subscribes to AI run events. |
 | Application and API | Flask owns request validation, authorization, orchestration of local services, report delivery and the API contract. The backend is a modular monolith. |
 | Analytical engine | Pure Python operations over validated datasets compute profiles, quality findings, KPIs, comparisons and evidence. |
-| AI orchestration | One controlled Python agent builds context, invokes approved read-only tools, directs provider calls and validates interpretations. |
+| AI orchestration | One bounded Python agent builds version-scoped context, invokes approved read-only tools, pins the active provider and model, and checks structured factual claims before publication. |
 | Data and persistence | SQLite stores structured records. Filesystem storage holds protected original datasets and immutable Parquet versions, with report files, caches and logs under their own roots. |
+
+AI Consultant reads persisted conversations and validated findings through versioned Flask REST. SSE reports progress through a process-local replay buffer. Cancellation is cooperative. A deferred PTO checkpoint supports explicit scoped resume, and live assembly reliability varies by model. Deterministic validation covers supported structured metrics. Arbitrary factual prose remains outside its coverage. See the [M10 completion evidence](../codex-evidence/03-build/M10.9-task-log.md).
 
 ~~~mermaid
 flowchart LR

@@ -60,3 +60,23 @@ Status contains only the credential mode, presence and safe warning. When the ma
 ## AI REST boundary
 
 AI mutations and synthetic diagnostic POSTs require the local action header and check any supplied Origin against the loopback frontend allowlist. Credential values use masked, transient input and never appear in response models, browser storage or diagnostic URLs. Status responses are uncached. The browser renders model deltas as text. Cloud diagnostics require authorization per request and never attach workspace data. Stream interruption closes client reception without claiming remote termination.
+
+## Agent execution boundaries in M10.3 and M10.4
+
+The service validates the selected version before generation and pins the provider and model on each generation call. An OpenAI request carrying analytical context or evidence still goes through the explicit cloud authorization gate. Tool schemas forbid caller-provided scope fields. Evidence references must resolve under the trusted project and immutable dataset version and match the saved version hash. Caller history, business context, dataset labels and tool results cannot define system messages or authorize tools. Activity records carry typed diagnostics and exclude credentials, raw exceptions and internal model reasoning. Candidate claims await validation in M10.7.
+
+## Conversation and continuation boundaries
+
+Memory and checkpoint operations use trusted project and conversation scope. Messages remain tied to the selected dataset version. Resume reloads the protected dataset to verify its checksum and revalidates stored evidence before claiming the checkpoint. The saved scope contains no reusable cloud authorization. Each subsequent generation still requires the managed connection's explicit cloud approval and current provider/model match.
+
+SQLite stores question text and candidate text after screening for recognizable secret formats. Free-text redaction is pattern-based and cannot identify arbitrary secret strings. Connection settings, credentials, provider exception bodies and reasoning fields stay outside the memory and checkpoint payloads. Tools retain their existing read-only design and argument validation. Any incomplete response content remains outside verified business intelligence.
+
+## Deterministic claim validation in M10.7
+
+A metric key binds the saved result and evidence IDs, trusted project and version, protected artifact checksum, operation, formula, revision, specific metric path, filters, dimensions, unit, denominator and warnings. The validator verifies the version artifact through the existing loader, re-resolves the references and checks snapshot metadata against the stored analytical index. It enumerates supported metric fields and checks the exact proposed path, unit and denominator. An unavailable value cannot validate a numerical claim. The validator applies no unit or currency conversions.
+
+Published prose is generated from checked metrics and closed templates. Interpretations, hypotheses and recommendations require a verified factual basis and retain their labels. Arbitrary causal, predictive and assumption claims are withheld. The factual validator does not establish arbitrary natural-language truth. Correction is limited to one model request and never executes tools. Malformed or unchecked provider text cannot become a published fact.
+
+## Agent API publication and cancellation
+
+The API enforces local origin checks and the existing mutation header. Clients supply a scope selection and request UUID. The server resolves ownership, verifies the immutable dataset version, selects the current managed provider and requires consent for each cloud request. Validation findings and evidence are retrieved through the persisted execution. Evidence requests must match a metric key in that execution's published report and recheck the protected dataset artifact. The stream publishes progress only. Browser disconnection ends reception; cooperative Stop requests halt local execution at a safe boundary. Active conversations cannot be deleted until their execution has stopped.

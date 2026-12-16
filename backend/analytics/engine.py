@@ -25,6 +25,16 @@ DIAGNOSTICS = {
 }
 
 
+def build_result(calculation: Calculation) -> AnalyticalResult:
+    result_id = uuid4()
+    evidence = Evidence(id=uuid4(), result_id=result_id, generated_at=datetime.now(UTC),
+                        calculation=calculation)
+    reference = ChartReference(
+        dataset_id=calculation.dataset_id, version_id=calculation.version_id, evidence_ids=[evidence.id],
+    ) if calculation.operation == "chart" else None
+    return AnalyticalResult(id=result_id, evidence=evidence, chart_reference=reference)
+
+
 class AnalyticalEngine:
     def __init__(self, storage):
         self.storage = storage
@@ -49,13 +59,7 @@ class AnalyticalEngine:
             version_sha256=version["sha256"], operation=request.operation, filters=request.filters,
             input_rows=len(frame), selected_rows=len(selected), **output,
         )
-        result_id = uuid4()
-        evidence = Evidence(id=uuid4(), result_id=result_id, generated_at=datetime.now(UTC),
-                            calculation=calculation)
-        reference = ChartReference(
-            dataset_id=request.dataset_id, version_id=request.version_id, evidence_ids=[evidence.id],
-        ) if request.operation == "chart" else None
-        return AnalyticalResult(id=result_id, evidence=evidence, chart_reference=reference)
+        return build_result(calculation)
 
     @staticmethod
     def _statistics(frame, selected, corrected, request):

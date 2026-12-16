@@ -49,6 +49,48 @@ Selection returns provider, policy revision, requirements, model or unavailable 
 
 The manager requires an explicit per-request authorization flag for OpenAI generation. Saved settings, an environment key or a successful connection check confer no authorization and start no inference. The manager has no access to datasets, evidence or conversation history. An explicit application caller supplies the messages.
 
+## M10.1 agent contracts and execution state
+
+The M10.1 foundation in `backend/ai/agent` contains two modules. `contracts.py` defines user input, trusted execution context, read-only tool declarations, tool proposals and results, evidence references, terminal responses and normalized errors. `state.py` defines immutable run snapshots, counters, budgets, transitions and sequenced UTC events. These foundational modules do not invoke providers or analytical services.
+
+Application code must resolve the project, dataset, immutable dataset version, optional conversation, provider and model before creating an execution context. It must assign a request ID and establish cloud authorization outside model input. A model-supplied tool proposal carries only a call ID, name and bounded JSON arguments. The application must keep the trusted scope separate when dispatching to the allowlisted executor. Tool-specific argument validation, read-only dispatch and evidence retrieval belong to that executor. Neither arbitrary Python or shell execution nor unrestricted filesystem access is an agent capability.
+
+| Phase | Valid next phases during normal execution |
+| --- | --- |
+| Pending | Preparing context |
+| Preparing context | Requesting model |
+| Requesting model | Executing tool or validating response |
+| Executing tool | Processing evidence |
+| Processing evidence | Requesting model or validating response |
+| Validating response | Requesting model for correction, or completed |
+
+Any nonterminal phase may record failure, a limit outcome or cancellation. Terminal snapshots reject transitions and counter updates. Failure and limit outcomes carry normalized diagnostics with fixed messages. Cancellation records a state only. Every accepted transition increments the event sequence and snapshots current counters.
+
+Initial configurable defaults are five model rounds, ten tool calls, one transient retry and 180 seconds overall. Counters increase monotonically and remaining budget saturates at zero. M10.1 represents over-limit observations without triggering termination. The future orchestrator owns elapsed time measurement and enforcement.
+
+Evidence references derive from existing analytical results. Their result association, scope IDs and SHA-256 are checked structurally. Completed responses require an answer and scoped evidence or a declared evidence shortfall. Syntactic and scope checks do not verify that a factual claim follows from evidence. The future evidence validator must resolve references, verify integrity and validate claims before approved publication.
+
+## M10.2 analytical tool registry and executor
+
+`tool_registry.py` registers ten read-only operations through the existing provider tool schema. Each declaration supplies its name, purpose, argument model, required inputs, operation and result contract. Argument models reuse M8 request fields and constraints. M7 profiling and quality requests support the same typed filters. The registry omits project, dataset and version fields from model-facing arguments. Chart sources accept only compatible source operations and inherit scope and filters from their outer request.
+
+| Registered tool | Existing capability |
+| --- | --- |
+| `profile_dataset` | M7 dataset profile |
+| `assess_data_quality` | M7 quality rules |
+| `descriptive_statistics` | M8 descriptive analytics |
+| `business_kpi` | M8 KPI registry |
+| `historical_trend` | M8 UTC trend analysis |
+| `period_comparison` | M8 period comparison |
+| `correlation` | M8 pairwise correlation |
+| `group_comparison` | M8 grouped aggregates and KPIs |
+| `outlier_detection` | M8 potential outlier detection |
+| `chart_data` | M8 chart data |
+
+`ToolExecutor.execute(context, call)` validates the allowlisted tool and its arguments before accessing the dataset. It binds trusted project, dataset and version IDs for each request and uses existing storage checks, analytical limits and deterministic services. Invalid scope, limits, and unavailable evidence become fixed diagnostic messages. Dataset text and tool arguments remain data. There are no tool paths for Python, shell, arbitrary SQL or dataset writes.
+
+The executor records analytical evidence snapshots under the original version. It returns inline calculation data up to 32,000 UTF-8 bytes or a structured summary and evidence reference when data is larger. The caller can retrieve a saved result using `get_evidence(context, reference)`, which checks scope, result/evidence IDs and the integrity reference. A full artifact above the existing 2,000,000-byte snapshot cap returns an explicit limitation with no reference. Agent snapshots are marked separately from the Analytics Studio history. The executor neither selects tools autonomously nor verifies claims against evidence.
+
 ## Controlled single-agent execution
 
 ~~~mermaid
@@ -72,3 +114,29 @@ flowchart TD
 - Pydantic v2 defines strict argument, evidence and response schemas and generates JSON Schema. Adapt schemas to each provider while retaining canonical runtime validation. Authorize dataset/version through trusted execution context and enforce allowlisted operations. Tools have no arbitrary Python, shell, filesystem or SQL access.
 
 Proposed defaults are five rounds, ten tool calls, one transient retry and a 180-second monotonic deadline per run. Stop identical repeated calls using normalized tool name, scoped dataset/version and arguments. Count all attempts against applicable budgets, including retry and correction. Cancellation stops further scheduling, closes active connections where possible and discards late output. The [API contract](api-specification.md) defines run events. See [context and memory](context-and-memory.md) and [validation](validation-and-security.md).
+
+## Implemented orchestration in M10.3 and M10.4
+
+The diagram above describes the full target. The in-process service pins the connected provider and model, prepares version-scoped context, and drives the existing lifecycle and analytical executor. OpenAI Responses uses call IDs on tool outputs. Ollama chat uses the tool name and preserves a call ID when supplied. Models with verified structured-output support can use a validated tool-or-answer envelope if native calling is unavailable. The service offers up to three registered tools based on question relevance and available context. [OpenAI function calling](https://developers.openai.com/api/docs/guides/function-calling) · [Ollama tool calling](https://docs.ollama.com/capabilities/tool-calling)
+
+Defaults are five generation rounds, ten tool attempts, one transient retry and a 180-second monotonic deadline. Each generation invocation consumes a round, including a retry. Each inspected proposal consumes a tool attempt, including unknown, invalid and repeated calls. Only an explicit retryable rate-limit rejection qualifies for automatic retry. Provider timeouts stay within the remaining deadline and adapter request limit. Cooperative cancellation stops local scheduling and discards late output. Synchronous calculations and upstream inference have no confirmed hard cancellation.
+
+The run returns lifecycle transitions, ordered activity, token estimates, reported usage and scoped evidence references. The answer is an unvalidated candidate. SSE and final claim validation remain future milestones.
+
+## Persistent runs and PTO in M10.5 and M10.6
+
+Conversation-scoped requests can persist through `ConversationMemory`. The orchestrator loads bounded memory before context fitting and writes candidate outcomes with evidence references. The original analytical executor and provider pin remain active. Standalone requests keep the existing stateless path.
+
+A provider-reported output limit can trigger up to two automatic PTO requests. Each uses the same model, execution deadline, model-round and tool-attempt budgets, and retry counter. Each passes through the current cloud authorization gate. Provider interruptions, unknown finish reasons and context overflow can create deferred checkpoints. They do not trigger an automatic generation. Explicit resume of a deferred checkpoint requires a fresh, authorized execution ID, the same provider, model and immutable scope, verified evidence, and an atomic claim. Healthy completion stores a candidate for later validation.
+
+## Evidence validation in M10.7
+
+The default agent run validates its answer before publication. The model proposes a structured claim envelope. Tool outputs include scoped metric keys, and the validator rebuilds those metrics from saved analytical snapshots. The output uses typed validated sections with evidence and validation findings. Unchecked candidate text is retained only as private candidate memory when a conversation exists.
+
+One corrective generation may run when factual evidence exists and the original budgets permit another request. It receives the question, typed findings and a bounded set of eligible metrics. It keeps the provider and model pin, cloud authorization, deadline, token policy and round counter. It cannot dispatch tools or retry. If correction fails, the service returns the already verified sections with a limitation, or an insufficient-evidence result. The explicit candidate-only path remains available for internal orchestration diagnostics.
+
+## Agent HTTP integration in M10.8
+
+The Flask blueprint shares the existing managed AI connection with the connection panel. Admission resolves the conversation and selected dataset version and pins the active provider and model. It permits one analytical execution at a time in the local process and supplies a bounded replay of progress activity. A terminal progress event follows result persistence. The UI retrieves validated findings from a separate endpoint. Raw reasoning, candidate answers and partial claim fragments remain outside the stream.
+
+The Agent API reserves up to 1,024 output tokens per request, subject to the existing context and output caps. It narrows tool offers to relevant schemas and avoids replaying identical calculation snapshots from conversation memory. For Ollama models that advertise thinking, it requests concise generation with `think: false`. Existing model selection preferences and overall round, tool and time limits remain in effect. [Ollama thinking controls](https://docs.ollama.com/capabilities/thinking).

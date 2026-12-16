@@ -3,10 +3,10 @@ import { Card, PageHeading } from "@/components/ui";
 
 export const previewContext = "Service Operations · Apr–May 2026 · Illustrative preview";
 
-export function PreviewPage({ title, children }) {
+export function PreviewPage({ title, description = previewContext, children }) {
   return (
     <>
-      <PageHeading title={title} description={previewContext} />
+      <PageHeading title={title} description={description} />
       <div className="mt-6 space-y-4">{children}</div>
     </>
   );

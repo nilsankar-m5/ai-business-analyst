@@ -162,6 +162,17 @@ def test_ollama_discovery_and_metadata_readiness(ollama):
     assert isinstance(provider, Provider)
 
 
+def test_ollama_concise_generation_survives_request_validation(ollama):
+    provider, session = ollama
+    thinking = {**SHOW, "capabilities": [*SHOW["capabilities"], "thinking"]}
+    session.sequence = [local(thinking), local(ollama_chat("READY")), local(SHOW), local(ollama_chat("READY"))]
+    provider.generate(generation(concise=True, max_output_tokens=1024))
+    provider.generate(generation(concise=True, max_output_tokens=1024))
+    first, second = [payload for _, endpoint, payload in session.calls if endpoint == "chat"]
+    assert first["think"] is False and first["options"]["num_predict"] == 1024
+    assert "think" not in second
+
+
 def test_ollama_no_models_embedding_and_network(ollama):
     provider, session = ollama
     session.sequence = [

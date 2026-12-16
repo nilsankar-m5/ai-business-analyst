@@ -11,7 +11,7 @@ const categories = ["General", "AI Configuration", "Local Storage", "Cloud Conne
 const details = [
   ["Local Storage", "Workspace storage", "Dataset storage and retention controls are pending. The architecture preserves originals and stores derived copies locally."],
   ["Cloud Connections", "Google Drive · Optional future integration", "Core analytics are designed to work with local files. Cloud authorization is unavailable."],
-  ["Privacy and Security", "Provider data", "OpenAI diagnostics require individual authorization. AI features that transmit business data remain unavailable."],
+  ["Privacy and Security", "Provider data", "OpenAI diagnostics and AI Consultant requests each require explicit authorization. Ollama runs locally."],
   ["About", "AI Business Analyst", "Local-first business analytics by Nilsankar’s Lab. Explore. Experiment. Discover."],
 ];
 
