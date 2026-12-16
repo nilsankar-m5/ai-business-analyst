@@ -1,6 +1,6 @@
 # AI Business Analyst
 
-**Under development · M7 Data Management Engine complete**
+**Under development · M8 Analytical Engine and Analytics Studio complete**
 
 A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Challenge.
 
@@ -13,6 +13,8 @@ It is designed primarily for small business owners, startup founders, business m
 ## Current implementation
 
 The local frontend includes all twelve application routes. Home shows live Flask and SQLite health and project and dataset counts. The workspace imports CSV and XLSX files, browses protected datasets and their versions, and lets users review profiles, quality findings and proposed cleaning. Confirmed cleaning writes a new version with optional activation and preserves the source checksum. Analytics charts remain illustrative, and generated reports and AI or cloud connections are planned. See the [M7 verification and approval](codex-evidence/03-build/M7.8-task-log.md).
+
+The backend analytical engine calculates descriptive statistics, business KPIs, historical trends, period and group comparisons, correlations, and potential outliers for explicit dataset versions. It also prepares chart-ready data. It returns structured evidence and runs locally without an AI provider. Analytics Studio runs these operations on imported datasets, renders backend chart specifications, and reopens saved analyses with their original dataset version and evidence. See the [M8 verification and approval](codex-evidence/03-build/M8.8-task-log.md).
 
 ## Planned capabilities
 

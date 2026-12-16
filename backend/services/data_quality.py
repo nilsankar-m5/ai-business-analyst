@@ -9,6 +9,12 @@ from services.dataset_profiling import (
 from services.import_validation import ImportLimits
 
 
+def iqr_fences(q1, q3, multiplier=1.5):
+    """Return the spread and Tukey fences for the supplied quartiles."""
+    spread = q3 - q1
+    return spread, q1 - multiplier * spread, q3 + multiplier * spread
+
+
 def assess_data_quality(frame, *, dataset_id=None, version_id=None, roles=None, limits=None):
     enforce_limits(frame, limits or ImportLimits())
     roles = roles or {}
@@ -67,8 +73,7 @@ def assess_data_quality(frame, *, dataset_id=None, version_id=None, roles=None, 
             if len(valid) >= 4:
                 with np.errstate(over="ignore", invalid="ignore"):
                     q1, q3 = valid.quantile([0.25, 0.75], interpolation="linear").tolist()
-                    spread = q3 - q1
-                    lower, upper = q1 - 1.5 * spread, q3 + 1.5 * spread
+                    spread, lower, upper = iqr_fences(q1, q3)
                 if spread > 0 and np.isfinite([lower, upper]).all():
                     outside = (valid < lower) | (valid > upper)
                     add("potential_outlier", outside.sum(), columns,

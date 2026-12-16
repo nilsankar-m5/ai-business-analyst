@@ -2,14 +2,14 @@
 
 from contextlib import closing
 
-from flask import Blueprint, current_app, jsonify, request
-from pydantic import ValidationError
-from werkzeug.exceptions import BadRequest, RequestEntityTooLarge, UnsupportedMediaType
+from flask import Blueprint, request
+from werkzeug.exceptions import RequestEntityTooLarge
 
 from api.dataset_contracts import (
     Activate, Browse, Clean, DatasetList, Pagination, ProjectCreate, RoleCorrection,
     Scope, Upload, VersionScope,
 )
+from api.responses import domain_error, local_action, not_found as _not_found, ok as _ok, query_fields as _query, register_errors
 from database.repositories import dataset_columns, projects
 from services.data_cleaning import CleaningOperation
 from services.dataset_browser import browse_records
@@ -18,23 +18,8 @@ from services.import_validation import ImportValidationError
 from pydantic import TypeAdapter
 
 
-def _ok(data, status=200):
-    return jsonify(success=True, data=data, error=None), status
-
-
-def _query(contract, values=None):
-    values = request.args if values is None else values
-    if any(len(values.getlist(key)) != 1 for key in values):
-        raise ImportValidationError("INVALID_REQUEST", "Request fields must appear only once.", 400)
-    return contract.model_validate(values.to_dict())
-
-
 def _body(contract):
     return contract.model_validate(request.get_json())
-
-
-def _not_found(name):
-    raise ImportValidationError("NOT_FOUND", f"{name} was not found.", 404)
 
 
 def _public_dataset(row):
@@ -57,9 +42,7 @@ def dataset_api(storage, quality, allowed_origins):
     @api.before_request
     def enforce_boundary():
         if request.method in {"POST", "PATCH", "PUT", "DELETE"}:
-            origin = request.headers.get("Origin")
-            if (origin and origin not in allowed_origins) or request.headers.get("X-Local-Action") != "1":
-                raise ImportValidationError("FORBIDDEN_ORIGIN", "This local action is not authorized.", 403)
+            local_action(allowed_origins)
             request.max_content_length = (
                 storage.limits.max_request_bytes if request.endpoint in {
                     "dataset_api.upload_file", "dataset_api.discover_worksheets"
@@ -68,20 +51,7 @@ def dataset_api(storage, quality, allowed_origins):
             request.max_form_parts = 12
             request.max_form_memory_size = 256_000
 
-    @api.errorhandler(ImportValidationError)
-    def domain_error(error):
-        return jsonify(error.response()), error.status
-
-    @api.errorhandler(ValidationError)
-    def validation_error(error):
-        fields = [{"field": list(issue["loc"]), "rule": issue["type"]}
-                  for issue in error.errors(include_input=False, include_context=False, include_url=False)]
-        return domain_error(ImportValidationError("INVALID_REQUEST", "Check the request fields.", fields=fields))
-
-    @api.errorhandler(BadRequest)
-    @api.errorhandler(UnsupportedMediaType)
-    def invalid_body(error):
-        return domain_error(ImportValidationError("INVALID_REQUEST", "Send a valid request body.", error.code))
+    register_errors(api, "Dataset")
 
     @api.errorhandler(RequestEntityTooLarge)
     def oversized(_error):
@@ -92,11 +62,6 @@ def dataset_api(storage, quality, allowed_origins):
                 maximum_request_bytes=storage.limits.max_request_bytes,
             ))
         return domain_error(ImportValidationError("REQUEST_TOO_LARGE", "The request exceeds the allowed size.", 413))
-
-    @api.errorhandler(Exception)
-    def processing_error(error):
-        current_app.logger.error("Dataset processing failed (%s)", type(error).__name__)
-        return domain_error(ImportValidationError("PROCESSING_FAILED", "Unable to process the dataset request.", 500))
 
     @api.get("/home/summary")
     def home_summary():

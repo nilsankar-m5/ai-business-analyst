@@ -31,3 +31,15 @@ The synthetic backend workflow imports a dataset, asserts profiling and quality 
 - Record platform, version, fixture, outcome and relevant screenshots. Keep live verification and mocked results separately identified.
 
 See the [roadmap](implementation-roadmap.md), [API specification](api-specification.md) and [security design](validation-and-security.md).
+
+## M8.1–M8.3 backend verification
+
+The full backend suite passed 115 tests including the 73-test M7 baseline. The analytics integration test imports synthetic CSV through M7, verifies independently computed statistics and gross margin, inspects an unavailable KPI and reproducible evidence, activates a separate child version, and checks the original bytes and checksum. See the [execution log](../codex-evidence/03-build/M8.1-M8.3-task-log.md).
+
+## M8.4–M8.5 backend verification
+
+All 149 backend tests passed, including the 115-test baseline. The isolated import workflow verified time buckets, period changes, pairwise correlation, group metrics, potential outliers and chart evidence. It compared repeat results, loaded an explicit original version after activating a separate child, and matched the protected source SHA-256. See the [execution log](../codex-evidence/03-build/M8.4-M8.5-task-log.md).
+
+## M8.6–M8.7 integration verification
+
+The complete backend suite passed 155 tests. ESLint and one production build passed. Isolated Chrome verification covered dataset import, all seven analytical operations, all eight chart types, evidence, historical versions, refresh, Flask restart and retry, and reduced motion. See the [execution log and synthetic screenshots](../codex-evidence/03-build/M8.6-M8.7-task-log.md).

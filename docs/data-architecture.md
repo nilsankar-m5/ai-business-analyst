@@ -55,7 +55,7 @@ Cleaning accepts an ordered Pydantic-validated batch of one to twenty operations
 
 A signed 15-minute preview binds project, dataset, source version and checksum, current active version and canonical operations. Explicit confirmation recomputes the working result. The writer transaction rechecks the active version, rejects replay and commits the new Parquet version, parent, transformation metadata and optional activation together. The backend never overwrites the protected source or existing versions. A shared preview secret is necessary to carry previews across service instances; instance-generated secrets are the default.
 
-HTTP import, profile, quality and cleaning integration and deletion are later work. When wired, analytical cache keys still need project, dataset, version, schema revision, operation version and normalized arguments. See [API contracts](api-specification.md) and [security](validation-and-security.md).
+HTTP import, profile, quality and cleaning are implemented. Dataset and version deletion remain future work. An analytical cache would require project, dataset, version, role metadata, method revision and normalized arguments. See [API contracts](api-specification.md) and [security](validation-and-security.md).
 
 ## REST and browser integration in M7.6–M7.7
 
@@ -66,3 +66,11 @@ Set `DATASET_MAX_FILE_BYTES` before startup to override the 100,000,000-byte def
 `CLEANING_PREVIEW_TTL_SECONDS` defaults to 900 and accepts 1–3,600. A single Flask or threaded Waitress process shares one secret across requests. A restart or request to another process invalidates outstanding previews and requires a new review. Successful confirmation recomputes the transformation from its checked source version and creates a traceable Parquet child version. The active pointer changes only by explicit request. Integrity verification rehashes the protected import.
 
 See the [implemented API contract](api-specification.md) and [local API safeguards](validation-and-security.md).
+
+## Analytical result lifecycle
+
+Migration 003 adds `analytical_results` and indexes for project, dataset, version and operation queries. Composite foreign keys bind each snapshot to its project-owned dataset, exact dataset version and verified version checksum. A successful synchronous API execution inserts the validated request and result/evidence JSON in one transaction. The snapshot contains bounded derived values and chart data where applicable. It does not store an entire source dataset.
+
+Complete, partial and unavailable calculations are saved so users can reopen the exact evidence and warnings. Rejected requests, failed executions and oversized outputs leave no row. Activating a different version leaves previous results associated with the original version. Reopening a result reads its snapshot and does not recalculate it. Execution always recomputes using current version-scoped role metadata. Result caching is deferred because role corrections can change relevant inputs without changing artifact bytes.
+
+The existing application provides no deletion UI or API for datasets or analytical snapshots. Foreign keys restrict deletion of referenced data. There is no automatic cleanup. A future explicit deletion policy must account for dependent evidence and chart snapshots.

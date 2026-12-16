@@ -38,3 +38,7 @@ The trusted-local model permits local CLI clients to omit Origin when they send 
 Upload limits apply to actual file bytes and separately to total multipart bytes. Request-local file objects close on teardown and import staging is removed on exit. A retry resends the browser file. Dataset error responses omit private paths, stack traces and submitted cell content. The API returns project-scoped data, and protected versions and sources remain under managed storage.
 
 Cleaning previews use a process-local HMAC secret and random nonce. Their signatures bind project, dataset, source version and checksum, the active version at review, an operation digest and expiry. The database transaction checks active version and successful confirmation replay state. Preview samples stay bounded and the service retains no DataFrame or preview object between requests.
+
+## Analytical execution and saved evidence
+
+Analytics uses the existing loopback Host and CORS rules. The execute route requires the same local action header as dataset mutations. Pydantic validates tagged operations before execution. The scoped storage reader verifies artifact integrity and SQLite foreign keys protect ownership and version association. Persisted chart labels and other dataset strings render as text. Requests are capped at 128,000 bytes and serialized results at 2,000,000 bytes. One analytical execution per Flask process can run at a time. The browser can discard a late response when context changes. An execution already accepted by Flask can still finish and save its result.

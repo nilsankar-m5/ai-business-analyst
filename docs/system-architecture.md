@@ -24,6 +24,6 @@ flowchart LR
     AI --> Providers["Ollama or authorized OpenAI"]
 ~~~
 
-Core operation requires a browser and local processes. It works without registration, internet or an AI connection. Read-only analytics is callable directly from Flask. AI builds on the same service and evidence contract. The browser never calls providers directly. Bind the application to loopback for the initial release. Google Drive API and Google OAuth 2.0 are optional after core stability.
+Core operation requires a browser and local processes. It works without registration, internet or an AI connection. Flask serves M7 dataset profiling and quality and the M8 analytical API. Analytics Studio requests read-only calculations for an explicitly selected dataset version. Flask persists completed results and evidence in SQLite and returns chart data for rendering in the browser. AI builds on the same service and evidence contract. The browser never calls providers directly. Bind the application to loopback for the initial release. Google Drive API and Google OAuth 2.0 are optional after core stability.
 
 See the [approved design](../design/design-specification.md), [technology stack](technology-stack.md), [API](api-specification.md), [security design](validation-and-security.md) and [implementation roadmap](implementation-roadmap.md).

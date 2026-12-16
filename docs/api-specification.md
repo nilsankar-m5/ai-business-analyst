@@ -60,11 +60,26 @@ Responses use 200 for reads and successful updates, and 201 for project creation
 - Quality has `dataset_id, version_id, row_count, column_count, issues, definitions, limitations`. Each finding is `{code, count, columns, classification, severity, rationale, recommended_action}`, where classification is `confirmed` or `potential`. Counts may overlap and potential findings require human review.
 - Cleaning Preview has `dataset_id, version_id, preview_token, before, after, column_names_before, column_names_after, affected_row_count, affected_records, operations, record_preview_limits`. Before and after summaries contain `rows, columns, missing_cells, duplicate_rows`. Operations contain `kind, affected_rows`. Affected records have `row_position, before, after`, with null for an absent record and samples capped at 12 columns and 160 text characters per cell.
 
+## Implemented analytical endpoints
+
+| Method | Path under /api/v1 | Request | Success data |
+| --- | --- | --- | --- |
+| GET | /analytics/capabilities | None | Operation labels, parameters, supported methods, chart sources, execution limits and the Pydantic request JSON Schema |
+| GET | /analytics/kpis | None | KPI definitions, formulas, required and optional roles, unit requirements, applicability and limitations |
+| POST | /analytics/execute | Tagged analytical request as JSON and the local action header | 201 with `{request, result, version_number}` |
+| GET | /analytics/results | `project_id` and optional `dataset_id, version_id, operation, page, page_size` | Page of snapshot summaries with version, status, timestamps and evidence IDs |
+| GET | /analytics/results/{result_id} | `project_id` | `{request, result, version_number}` |
+| GET | /analytics/results/{result_id}/evidence | `project_id` | Structured evidence including deterministic calculation content |
+| GET | /analytics/results/{result_id}/chart | `project_id` | `{reference, specification}` for a saved chart result |
+
+Every execution requires explicit `project_id, dataset_id, version_id, operation`. The operation is one of `statistics, kpi, trend, period_comparison, correlation, group_comparison, outliers, chart`. Optional typed `filters` combine with AND. For example, a regional revenue summary can send `{"operation":"statistics","kind":"numeric","columns":["revenue"],"filters":[{"column":"region","operator":"equals","value":"East"}]}` with the three scope IDs. Request JSON Schema is available from capabilities. For detailed calculation and chart source conventions see the [engine specification](analytical-engine.md).
+
+Each completed calculation returns a saved snapshot. A valid request with missing, ambiguous or undefined inputs can return 201 with `status: "unavailable"`, a null value and relevant warning codes. Invalid requests and operation limits typically return 422. Absent or out-of-scope resources return 404, checksum failures return 409, and oversized requests or serialized results return 413. A concurrent analytical execution returns 429. Unexpected errors use a sanitized 500. Results are paged with the same page defaults as workspace lists, ordered newest first.
+
 ## Proposed later endpoints
 
 | Method | Path | Request and result |
 | --- | --- | --- |
-| POST | /analytics/execute | Dataset ID, version, operation and arguments → structured evidence and series |
 | POST | /ai/connect | Provider and provider-specific configuration → masked connection status and selected model readiness |
 | POST | /ai/test | Provider and temporary or saved configuration → connection diagnostics without sending business data |
 | GET | /ai/status | Provider, connection state, active model and eligible capabilities |
