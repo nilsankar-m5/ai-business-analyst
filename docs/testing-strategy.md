@@ -79,3 +79,7 @@ Synthetic tests cover saved evidence identity, project and immutable-version sco
 ## M10.8 agent integration verification
 
 Backend tests exercise lifecycle, admission, single-execution limits, publication, evidence scope, cancellation and resume. Browser parser tests cover fragmented UTF-8, request identity, sequence, malformed events, unexpected content and interruption. Isolated browser runs exercise the workspace routes, a controlled analytical provider, and the existing local Ollama service. [M10.8 execution evidence](../codex-evidence/03-build/M10.8-task-log.md).
+
+## Shared BI and AI Insights verification
+
+M11.1–M11.2 tests use isolated SQLite and synthetic financial and non-financial datasets. They cover result and evidence retrieval, immutable versions, cross-project isolation, checksum verification, explicit and ambiguous mappings, missing data, temporal and group values, anomalies, bounded authorized interpretation, unsupported claims and provider failure. The live Ollama result is recorded separately from successful mocked interpretation. [M11.1–M11.2 verification evidence](../codex-evidence/03-build/M11.1-M11.2-task-log.md).

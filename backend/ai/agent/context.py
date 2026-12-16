@@ -93,23 +93,23 @@ class ContextBuilder:
         self.storage = storage
         self.executor = executor
 
-    def build(self, request, context, supplied, *, concise=False):
+    def build(self, request, context, supplied, *, concise=False, evidence_only=False):
         version, frame, roles = load_selection(self.storage, context)
-        words = set(re.findall(r"\w+", request.question.casefold()))
-        columns = sorted(frame.columns, key=lambda col: -len(words.intersection(re.findall(r"\w+", col.casefold()))))
-        selected = columns[:8]
-        profiles = profile_dataset(frame[selected], roles=roles, limits=self.storage.limits, top_values=0)
-        schema = [{"column": item["name"], "role": item["effective_role"], "type": item["logical_type"]}
-                  for item in profiles["columns"]]
-        quality = assess_data_quality(frame, roles=roles, limits=self.storage.limits)
+        dataset = {"project_id": context.project_id, "dataset_id": context.dataset_id,
+                   "version_id": context.version_id, "version_sha256": version["sha256"]}
+        optional = []
+        if not evidence_only:
+            words = set(re.findall(r"\w+", request.question.casefold()))
+            columns = sorted(frame.columns, key=lambda col: -len(words.intersection(re.findall(r"\w+", col.casefold()))))
+            profiles = profile_dataset(frame[columns[:8]], roles=roles, limits=self.storage.limits, top_values=0)
+            schema = [{"column": item["name"], "role": item["effective_role"], "type": item["logical_type"]}
+                      for item in profiles["columns"]]
+            dataset.update(rows=version["row_count"], total_columns=len(columns), schema=schema)
         required = [
             Message(role="system", content=SYSTEM),
-            data_message("dataset", {"project_id": context.project_id, "dataset_id": context.dataset_id,
-                         "version_id": context.version_id, "version_sha256": version["sha256"],
-                         "rows": version["row_count"], "total_columns": len(columns), "schema": schema}),
+            data_message("dataset", dataset),
             data_message("question", request.question),
         ]
-        optional = []
         relevant = []
         seen_calculations = set()
         for ref in supplied.existing_evidence:
@@ -124,9 +124,11 @@ class ContextBuilder:
                 required.append(data_message("existing_evidence", observation(snapshot, ref)))
         if supplied.business_context:
             optional.append(data_message("business_context", supplied.business_context))
-        optional.extend(data_message("history", item.model_dump()) for item in reversed(supplied.history))
-        if supplied.memory_summary:
-            optional.append(data_message("derived_conversation_summary", supplied.memory_summary))
-        if quality["issues"]:
-            optional.append(data_message("quality", {"issue_count": len(quality["issues"]), "issues": quality["issues"][:4]}))
+        if not evidence_only:
+            optional.extend(data_message("history", item.model_dump()) for item in reversed(supplied.history))
+            if supplied.memory_summary:
+                optional.append(data_message("derived_conversation_summary", supplied.memory_summary))
+            quality = assess_data_quality(frame, roles=roles, limits=self.storage.limits)
+            if quality["issues"]:
+                optional.append(data_message("quality", {"issue_count": len(quality["issues"]), "issues": quality["issues"][:4]}))
         return tuple(required), tuple(optional), tuple(relevant)

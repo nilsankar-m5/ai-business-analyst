@@ -114,12 +114,12 @@ class AgentOrchestrator:
 
     def run(self, request: AgentRequest, context: ExecutionContext, *, limits=ExecutionLimits(), token_policy=TokenPolicy(),
             context_input=ContextInput(), cancelled=lambda: False, continuation_policy=ContinuationPolicy(),
-            validate_claims=True, on_activity=None, concise=False):
+            validate_claims=True, on_activity=None, concise=False, evidence_only=False):
         request = AgentRequest.model_validate(request)
         context = ExecutionContext.model_validate(context.model_dump())
         state = ExecutionState(context=context, limits=limits)
         return _Run(self, state, TokenPolicy.model_validate(token_policy), cancelled, continuation_policy,
-                    validate_claims, on_activity, concise).execute(
+                    validate_claims, on_activity, concise, evidence_only).execute(
             request, ContextInput.model_validate(context_input),
         )
 
@@ -134,7 +134,8 @@ class AgentOrchestrator:
 
 
 class _Run:
-    def __init__(self, service, state, policy, cancelled, continuation_policy, validate_claims, on_activity, concise):
+    def __init__(self, service, state, policy, cancelled, continuation_policy, validate_claims, on_activity, concise,
+                 evidence_only=False):
         self.service, self.state, self.policy, self.cancelled = service, state, policy, cancelled
         self.start = service.clock()
         self.transitions, self.activities, self.budgets, self.reported = [], [], [], []
@@ -147,6 +148,7 @@ class _Run:
         self.validate_claims = validate_claims
         self.offered_metrics = {}
         self.on_activity, self.concise = on_activity, concise
+        self.evidence_only = evidence_only
 
     def account(self, **increments):
         old = self.state.counters
@@ -346,7 +348,8 @@ class _Run:
             not native and caps.structured_output != "supported"
         ):
             raise _Stop("failed", "unsupported_agent_capability")
-        required, optional, refs = self.service.builder.build(request, ctx, supplied, concise=self.concise)
+        required, optional, refs = self.service.builder.build(request, ctx, supplied, concise=self.concise,
+                                                               evidence_only=self.evidence_only)
         if self.validate_claims:
             required = (Message(role="system", content=required[0].content + " " + CLAIM_INSTRUCTIONS),
                         *required[1:])
@@ -365,9 +368,9 @@ class _Run:
                         raise _Stop("failed", "evidence_unavailable")
                     required = (*required, data_message("existing_evidence", observation(snapshot, ref)))
         self.check()
-        candidates = ranked_tools(self.service.registry, request.question, focused=self.concise)[:3]
+        candidates = [] if self.evidence_only else ranked_tools(self.service.registry, request.question, focused=self.concise)[:3]
         structured = None if native else StructuredOutput(name="agent_reply", schema=StructuredReply.model_json_schema())
-        for count in range(len(candidates), 0, -1):
+        for count in range(len(candidates), -1 if self.evidence_only else 0, -1):
             offered = candidates[:count]
             definitions = tuple(item.provider_definition() for item in offered)
             tools = definitions if native else ()
@@ -431,6 +434,8 @@ class _Run:
             if response.status != "completed":
                 raise _Stop("failed", "invalid_model_response")
             calls, answer = self.decode(response, native)
+            if calls and self.evidence_only:
+                raise _Stop("failed", "invalid_model_response")
             if not calls:
                 if continuing and not self.validate_claims:
                     if not self.add_segment(answer):

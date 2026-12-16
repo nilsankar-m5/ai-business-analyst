@@ -28,10 +28,13 @@ class Filter(Contract):
     value: Scalar | Annotated[list[Scalar], Field(min_length=1, max_length=50)] | None = None
 
 
-class Scope(Contract):
+class DatasetScope(Contract):
     project_id: Id
     dataset_id: Id
     version_id: Id
+
+
+class Scope(DatasetScope):
     filters: list[Filter] = Field(default_factory=list, max_length=20)
 
 

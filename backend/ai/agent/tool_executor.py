@@ -9,7 +9,7 @@ from pydantic import ValidationError
 
 from ai.agent.contracts import AgentContract, AgentError, EvidenceReference, ExecutionContext, ToolCallRequest, ToolExecutionResult
 from ai.agent.tool_registry import ANALYTICAL_TOOLS, ProfileRequest, QualityRequest
-from analytics.contracts import MAX_SNAPSHOT_BYTES, AnalyticalWarning, Calculation, ChartReference, EvidenceOperation
+from analytics.contracts import MAX_SNAPSHOT_BYTES, AnalyticalWarning, Calculation, ChartReference, DatasetScope, EvidenceOperation
 from analytics.engine import AnalyticalEngine, build_result
 from analytics.selection import load_selection, select_rows
 from database.migrations import write_transaction
@@ -70,17 +70,20 @@ class ToolExecutor:
         self._engine = AnalyticalEngine(storage)
 
     def execute(self, context: ExecutionContext, call: ToolCallRequest) -> ToolExecutionResult:
-        tool = self._registry.get(call.name)
-        if tool is None:
-            return _failure(call.call_id, "unknown_tool")
         try:
             context = ExecutionContext.model_validate(context)
         except ValidationError:
             return _failure(call.call_id, "tool_scope_unavailable")
+        return self.execute_scoped(DatasetScope(**_scope(context)), call)
+
+    def execute_scoped(self, dataset: DatasetScope, call: ToolCallRequest) -> ToolExecutionResult:
+        tool = self._registry.get(call.name)
+        if tool is None:
+            return _failure(call.call_id, "unknown_tool")
         try:
             call = ToolCallRequest.model_validate(call)
             arguments = tool.arguments.model_validate(call.arguments).model_dump()
-            scope = _scope(context)
+            scope = DatasetScope.model_validate(dataset.model_dump()).model_dump()
             if tool.operation == "chart" and arguments["source"] is not None:
                 arguments["source"].update(scope, filters=arguments["filters"])
             request = tool.request.model_validate({**arguments, **scope, "operation": tool.operation})
@@ -151,12 +154,19 @@ class ToolExecutor:
         """Retrieve a saved calculation only for its original trusted project/dataset/version."""
         try:
             context = ExecutionContext.model_validate(context)
+        except ValueError:
+            return None
+        return self.get_scoped_evidence(DatasetScope(**_scope(context)), reference)
+
+    def get_scoped_evidence(self, scope: DatasetScope, reference: EvidenceReference):
+        try:
+            scope = DatasetScope.model_validate(scope.model_dump())
             reference = EvidenceReference.model_validate(reference)
-            if _scope(reference) != _scope(context):
+            if _scope(reference) != scope.model_dump():
                 return None
             with closing(self._storage.connect()) as db:
                 result = analytical_results.get_scoped_result(
-                    db, context.project_id, context.dataset_id, context.version_id, str(reference.result_id),
+                    db, scope.project_id, scope.dataset_id, scope.version_id, str(reference.result_id),
                 )
             return result if result and EvidenceReference.from_analytics(result) == reference else None
         except (ValueError, sqlite3.Error, OSError):
