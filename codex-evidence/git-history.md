@@ -246,3 +246,61 @@ The milestone commit was performed manually by the Engineer because the Codex wo
 - [M8.4–M8.5 Task Log](03-build/M8.4-M8.5-task-log.md)
 - [M8.6–M8.7 Task Log](03-build/M8.6-M8.7-task-log.md)
 - [M8.8 Task Log](03-build/M8.8-task-log.md)
+
+## M9 — AI Provider Integration
+
+- **Lifecycle stage:** Build
+- **Milestone:** M9.1–M9.8
+- **Commit SHA:** `1d4f90c119e1f15a4f940afe4e64ea42a1e49c08`
+- **Commit message:** `feat: implement AI provider integration and connection management`
+- **Author:** nilsankar-m5
+- **Commit date:** 2026-12-16 16:04:57 +0530
+- **Files changed:** 47
+- **Insertions:** 5609
+- **Deletions:** 104
+
+### Implementation Summary
+
+- Unified AI provider architecture.
+- Ollama native API integration.
+- OpenAI Responses API integration.
+- Automatic capability-aware model selection.
+- Windows DPAPI credential protection.
+- Session-only credential fallback.
+- Managed provider connections.
+- SQLite migration 004 for non-secret AI preferences.
+- AI REST API and SSE streaming infrastructure.
+- Functional AI Connection panel and Settings integration.
+- Shared application-wide connection state.
+- Explicit cloud authorization controls.
+
+### Verification
+
+- 249 backend tests passed.
+- Four SSE parser tests passed.
+- Live Ollama inference verified.
+- Actual Windows DPAPI protection and recovery verified.
+- OpenAI integration verified using mocked responses.
+- Chrome end-to-end verification passed.
+- Frontend lint and production build passed.
+- Dependency consistency and Git whitespace checks passed.
+
+### Execution and Publishing
+
+Implementation, testing, debugging and documentation were performed by Codex under Engineer supervision.
+
+Codex encountered a workspace permission restriction when attempting to create `.git/index.lock`. The Engineer subsequently performed manual Git staging, staged whitespace validation and milestone commit creation.
+
+### Supporting Evidence
+
+- [M9.1–M9.3 execution log](03-build/M9.1-M9.3-task-log.md)
+- [M9.4–M9.5 execution log](03-build/M9.4-M9.5-task-log.md)
+- [M9.6–M9.7 execution log](03-build/M9.6-M9.7-task-log.md)
+- [M9.8 completion log](03-build/M9.8-task-log.md)
+
+### Known Limitations
+
+- Live OpenAI verification remains pending.
+- Connection state requires revalidation after backend restart.
+- Stopping browser stream reception does not guarantee upstream inference cancellation.
+- Agentic tool execution and evidence-grounded business intelligence remain reserved for subsequent milestones.
