@@ -169,3 +169,80 @@ The final milestone commit was performed manually by the Engineer because the Co
 - [M7.4–M7.5 Task Log](03-build/M7.4-M7.5-task-log.md)
 - [M7.6–M7.7 Task Log](03-build/M7.6-M7.7-task-log.md)
 - [M7.8 Task Log](03-build/M7.8-task-log.md)
+
+## M8 — Analytical Engine
+
+- **Lifecycle stage:** Build
+- **Status:** Implemented, verified and Engineer-approved
+- **Commit hash:** `dee5febd9071f87feb3a3f30612cfd5c4d9053e7`
+- **Commit message:** `feat: implement analytical engine and analytics studio integration`
+- **Author:** `nilsankar-m5`
+- **Commit date:** 2026-12-16 15:04:00 +0530
+- **Branch:** `main`
+- **Files changed:** 44
+- **Insertions:** 5,040
+- **Deletions:** 110
+
+### Implementation Summary
+
+- Modular deterministic analytical engine.
+- Numerical and categorical descriptive statistics.
+- Registry of 24 business KPIs.
+- Historical trend analysis and period comparison.
+- Pearson and Spearman correlation analysis.
+- Ranked group comparison.
+- IQR and Z-score outlier detection.
+- Validated analytical filtering and aggregation.
+- Eight chart types supported through backend-generated chart data.
+- Reproducible structured analytical evidence.
+- SQLite migration 003 for immutable analytical result snapshots.
+- Analytical REST API implementation.
+- Functional Analytics Studio frontend integration.
+- Saved analytical results and historical dataset version isolation.
+- Independent operation without an AI provider.
+
+### Verification
+
+- 155 backend automated tests passed.
+- All 73 M7 baseline tests retained.
+- Frontend lint passed.
+- Frontend production build passed.
+- Chrome-based end-to-end verification passed.
+- All seven analytical operations and eight chart types verified.
+- Saved result persistence and historical version isolation verified.
+- Stale analytical response protection verified.
+- Flask restart recovery verified.
+- Reduced-motion behaviour verified.
+- Original source bytes and SHA-256 integrity preserved.
+- Engineer runtime datasets remained untouched.
+- Temporary test services stopped.
+- Engineer approval received.
+
+### Engineering Collaboration
+
+Codex implemented, executed, tested, debugged and verified the analytical engine and frontend integration.
+
+The Engineer and Consultant reviewed the reported implementation and verification results. Comprehensive manual acceptance testing is deferred until application development is completed.
+
+The milestone commit was performed manually by the Engineer because the Codex workspace denied permission to create the Git index lock file.
+
+### Known Limitations
+
+- Analytical execution is synchronous.
+- One analytical execution per Flask process.
+- Maximum serialized analytical result size is 2 MB.
+- Maximum 366 time-series buckets.
+- Maximum 100 comparison groups.
+- Maximum 12 correlation columns.
+- Maximum 500 displayed scatter points.
+- Server-side cancellation, result caching and saved result deletion remain deferred.
+- Specialized KPIs require explicit business mappings.
+- Automatic unit conversion remains outside the current scope.
+- Correlation results are descriptive and do not establish causation.
+
+### Supporting Evidence
+
+- [M8.1–M8.3 Task Log](03-build/M8.1-M8.3-task-log.md)
+- [M8.4–M8.5 Task Log](03-build/M8.4-M8.5-task-log.md)
+- [M8.6–M8.7 Task Log](03-build/M8.6-M8.7-task-log.md)
+- [M8.8 Task Log](03-build/M8.8-task-log.md)
