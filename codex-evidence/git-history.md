@@ -386,3 +386,19 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Verification:** 392 backend tests and seven frontend SSE parser tests passed. The restricted filesystem-link skip previously passed separately on Windows. ESLint, dependency and whitespace checks, a fresh production build with the scope correction, and production Chrome verification passed. Synthetic originals matched their bytes and SHA-256, and protected storage survived cleanup.
 - **Limitations:** The live Ollama calculation matched the expected mean and failed claim validation. The application published no unsupported factual claim. Paid OpenAI inference was outside the run. Native print-dialog acceptance awaits the Engineer. Google Drive, Google OAuth and storage relocation remain deferred.
 - **Deliverables:** Finalized system integration plan, testing strategy, roadmap, READMEs, technical documentation and the Test-stage evidence pack. [M13.6 task log](04-test/M13.6-task-log.md)
+
+## M14 — Engineering Review and Refinement
+
+- **Objective:** Review engineering and release risks, implement approved corrections, and prepare the milestone for manual publishing.
+- **Proposed commit message:** `refactor: improve production readiness and introduce application versioning`
+- **Commit hash:** Pending Engineer checkpoint.
+- **Commit timestamp:** Pending Engineer checkpoint.
+- **Final change statistics:** Pending Engineer checkpoint.
+- **Remote publishing status:** Pending Engineer push and synchronization.
+- **Engineer approval:** M14.1–M14.4 approved. M14.5 documentation and evidence await Engineer review and manual publishing.
+- **Corrections:** Windows loopback Waitress launch, execution-scoped BI dataset reuse, checksum verification and same-stream parsing, writer-locked staging recovery preserving unregistered final files, and sanitized health logs.
+- **Refinements:** Accessible Lucide sidebar toggle with 0.9-second animation and reduced-motion support. The root VERSION file drives the footer, About and health. The Semantic Versioning changelog marks v1.0.0 as planned.
+- **Performance:** One paired 10,000-row synthetic run reduced dataset loads from 8 to 1 (87.5%) and wall time from 0.909 s to 0.356 s (approximately 60.8%). Seven evidence calculations, findings, scope identifiers, checksums and original bytes matched.
+- **Verification:** 396 backend passes, one restricted filesystem-link case passed separately on Windows, and seven frontend SSE passes. ESLint, dependency checks, whitespace, fresh production build, production Chrome and Waitress health, CORS, REST, SSE and cooperative cancellation passed.
+- **Open items:** Clean-machine Windows release acceptance, component inventory and redistribution notices remain in M15. Native browser print-dialog acceptance remains with the Engineer. [Consolidated limitations](05-review/M14.5-task-log.md#remaining-acceptance-and-limitations)
+- **Deliverables:** Engineering findings, roadmap, verification strategy, architecture and deployment guidance, READMEs, changelog, and review evidence. [M14.5 handover](05-review/M14.5-task-log.md)

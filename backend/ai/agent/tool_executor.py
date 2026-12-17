@@ -76,7 +76,7 @@ class ToolExecutor:
             return _failure(call.call_id, "tool_scope_unavailable")
         return self.execute_scoped(DatasetScope(**_scope(context)), call)
 
-    def execute_scoped(self, dataset: DatasetScope, call: ToolCallRequest) -> ToolExecutionResult:
+    def execute_scoped(self, dataset: DatasetScope, call: ToolCallRequest, *, selection=None) -> ToolExecutionResult:
         tool = self._registry.get(call.name)
         if tool is None:
             return _failure(call.call_id, "unknown_tool")
@@ -90,7 +90,12 @@ class ToolExecutor:
         except ValidationError:
             return _failure(call.call_id, "invalid_tool_arguments")
         try:
-            result = self._assess(request) if isinstance(request, (ProfileRequest, QualityRequest)) else self._engine.execute(request)
+            if isinstance(request, (ProfileRequest, QualityRequest)):
+                result = self._assess(request, selection)
+            elif selection is None:
+                result = self._engine.execute(request)
+            else:
+                result = self._engine.execute(request, selection=selection)
         except ImportValidationError as error:
             return _failure(call.call_id, _ERROR_CODES.get(error.code, "tool_error"))
         except Exception:
@@ -104,8 +109,9 @@ class ToolExecutor:
         except Exception:
             return _failure(call.call_id, "evidence_unavailable")
 
-    def _assess(self, request):
-        version, frame, corrected = load_selection(self._storage, request)
+    def _assess(self, request, selection):
+        version, frame, corrected = (load_selection(self._storage, request) if selection is None
+                                     else selection.for_request(request))
         selected = select_rows(frame, request.filters)
         inputs = {
             "dataset_id": request.dataset_id, "version_id": request.version_id,

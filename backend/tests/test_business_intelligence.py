@@ -24,6 +24,29 @@ def fixture(workspace):
     return storage, context, scope
 
 
+def test_bi_reuses_single_verified_load_and_persists_scoped_evidence(workspace, monkeypatch):
+    storage, _, scope = fixture(workspace)
+    original_loader = storage.load_frame
+    calls = []
+
+    def counted(*args):
+        calls.append(args)
+        return original_loader(*args)
+
+    monkeypatch.setattr(storage, "load_frame", counted)
+    service = BusinessIntelligence(storage)
+    result = service.generate(scope, BIRequest(metrics=(
+        AggregateMetric(column="revenue", aggregation="mean"),
+        AggregateMetric(column="revenue", aggregation="sum"),
+    )))
+    assert calls == [(scope.project_id, scope.dataset_id, scope.version_id)]
+    assert len(result.evidence) > 1
+    assert {item.value for item in result.findings}.issuperset({150, 600})
+    assert all(service.executor.get_scoped_evidence(scope, item.reference) for item in result.evidence)
+    with storage.open_source(scope.project_id, scope.dataset_id) as source:
+        assert source.read() == SOURCE
+
+
 def imported(storage, project, source):
     row = storage.import_dataset(project, BytesIO(source), "synthetic-bi.csv").dataset
     return DatasetScope(project_id=project, dataset_id=row["id"], version_id=row["active_version_id"])

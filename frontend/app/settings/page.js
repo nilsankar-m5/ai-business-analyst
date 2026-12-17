@@ -142,9 +142,10 @@ function Information({ about = false }) {
   const resource = useResource(about ? "/settings/about" : "/settings/privacy");
   const data = resource.data;
   return <Panel title={about ? "About" : "Privacy and Security"}>
+    {about && <p className="mb-2 text-sm text-muted">Version v{process.env.NEXT_PUBLIC_APP_VERSION}</p>}
     <ResourceState resource={resource} />
     {data && (about ? <div className="space-y-3">
-      <Detail title={data.name}>Version {data.version ?? "unavailable"} · {data.platform} · Python {data.python} · SQLite {data.sqlite}</Detail>
+      <Detail title={data.name}>{data.platform} · Python {data.python} · SQLite {data.sqlite}</Detail>
       <Detail title={data.brand}>{data.tagline}</Detail>
       <a className="text-sm text-link underline" href={data.website} target="_blank" rel="noopener noreferrer">{data.brand}</a>
     </div> : <div className="space-y-3">

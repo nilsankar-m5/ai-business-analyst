@@ -39,9 +39,10 @@ class AnalyticalEngine:
     def __init__(self, storage):
         self.storage = storage
 
-    def execute(self, request):
+    def execute(self, request, *, selection=None):
         request = REQUEST.validate_python(request)
-        version, frame, corrected = load_selection(self.storage, request)
+        version, frame, corrected = (load_selection(self.storage, request) if selection is None
+                                     else selection.for_request(request))
         # Row references are positions within the verified version, even for persisted custom indexes.
         frame = frame.reset_index(drop=True)
         selected = select_rows(frame, request.filters)

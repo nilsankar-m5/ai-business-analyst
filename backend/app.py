@@ -3,6 +3,7 @@ import sqlite3
 
 from flask import Flask, jsonify
 from flask_cors import CORS
+from config import APP_VERSION
 
 from database.connection import (
     get_connection,
@@ -72,14 +73,15 @@ def health():
             "success": True,
             "data": {
                 "application": "AI Business Analyst",
+                "version": APP_VERSION,
                 "backend": "online",
                 "database": "connected"
             },
             "error": None
         }), 200
 
-    except (sqlite3.Error, OSError):
-        app.logger.exception("Database health check failed")
+    except (sqlite3.Error, OSError) as error:
+        app.logger.warning("Database health check failed (%s)", type(error).__name__)
 
         return jsonify({
             "success": False,

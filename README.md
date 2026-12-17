@@ -50,6 +50,8 @@ py -3.14 -m venv .venv
 
 Flask listens at http://127.0.0.1:5000. Startup initializes the runtime storage directories and SQLite database under the repository's ignored storage directory. The diagnostic endpoint is http://127.0.0.1:5000/api/v1/health.
 
+For a production-mode local run, start Waitress from `backend` with `.venv/Scripts/python.exe production.py` and start the built frontend with `npm run start` from `frontend`. Waitress listens on `127.0.0.1:5000`. The Flask command above remains the development entry point. [Waitress deployment guidance](https://flask.palletsprojects.com/en/stable/deploying/waitress/)
+
 In a second terminal at the repository root, configure and start the frontend.
 
 ~~~powershell
@@ -81,3 +83,11 @@ Import a dataset, select its version and connect an eligible AI model through **
 ## System integration verification
 
 M13 verified isolated data-to-report workflows, historical evidence, controlled AI, restart persistence, API outage recovery and request isolation. The fresh production build and Chrome smoke checks included the saved analytical result scope correction. The live Ollama claim was withheld after validation failed, and native print-dialog acceptance remains open. [M13 verification and handover](codex-evidence/04-test/M13.6-task-log.md)
+
+## Application version
+
+See the repository-root [VERSION](VERSION) file for the planned application release version. Flask reads it on startup. Next.js embeds it in the footer and Settings About at build time, so both display it with a `v` prefix without a backend connection. Health and the About API return the same source value. The frontend package manifest's version identifies that internal package.
+
+For a future release, update `VERSION` according to Semantic Versioning, add the corresponding [changelog entry](CHANGELOG.md), restart the backend, and rebuild the frontend. Derive the release tag and package metadata from the same file, then verify the footer, Settings and both API endpoints agree. The first release remains pending M15 acceptance.
+
+The Windows production launcher, scoped BI reuse, storage recovery and version displays were verified in M14. The planned v1.0.0 still awaits clean-machine Windows acceptance and release inventory and notices. [M14 findings and Git handover](codex-evidence/05-review/M14.5-task-log.md)

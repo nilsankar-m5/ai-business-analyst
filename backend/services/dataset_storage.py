@@ -18,6 +18,7 @@ from services.import_validation import (
     ImportLimits, ImportValidationError, copy_source, parse_source, source_format,
     validate_frame, worksheet_names,
 )
+from services.managed_storage import _directory_chain, _metadata, _redirected, _regular
 
 
 _ID = re.compile(r"[0-9a-f]{32}")
@@ -41,6 +42,7 @@ def _digest(path):
 
 
 def _check_content(stream, checksum):
+    stream.seek(0)
     actual = hashlib.file_digest(stream, "sha256").hexdigest()
     if actual != checksum:
         raise ImportValidationError("INTEGRITY_MISMATCH", "The protected artifact failed its checksum.", 409)
@@ -66,7 +68,11 @@ class DatasetStorage:
         artifact = directory.joinpath(*parts)
         # Disallow redirects, even if a link points back inside the managed root.
         for path in (directory, artifact.parent, artifact):
-            if path.is_symlink() or path.is_junction():
+            try:
+                info = path.lstat()
+            except FileNotFoundError:
+                continue
+            if _redirected(info) or (path == artifact and not _regular(info)):
                 raise ImportValidationError("UNSAFE_STORAGE_KEY", "Invalid dataset storage location.")
         if not artifact.resolve().is_relative_to(directory):
             raise ImportValidationError("UNSAFE_STORAGE_KEY", "Invalid dataset storage location.")
@@ -109,7 +115,8 @@ class DatasetStorage:
             stage.parent.mkdir(parents=True)
             try:
                 copy_source(stream, stage, limits, known_size)
-                return worksheet_names(stage, limits)
+                with stage.open("rb") as source:
+                    return worksheet_names(source, limits)
             finally:
                 self._cleanup(stage)
 
@@ -130,7 +137,10 @@ class DatasetStorage:
                 stage.parent.mkdir(parents=True)
                 owns_directory = True
                 checksum, size = copy_source(stream, stage, limits, known_size)
-                frame, resolved = parse_source(stage, kind, limits, options)
+                with stage.open("rb") as source:
+                    _check_content(source, checksum)
+                    frame, resolved = parse_source(source, kind, limits, options)
+                    _check_content(source, checksum)
                 encoded = json.dumps(resolved, sort_keys=True)
                 matches = []
                 for row in datasets.matching_sources(db, project_id, checksum):
@@ -233,11 +243,11 @@ class DatasetStorage:
         record = self.get_dataset(project_id, dataset_id)
         version = self.get_version(project_id, dataset_id, version_id or record["active_version_id"])
         if version["storage_format"] != "parquet":
-            path = self._artifact("original", record["source_key"])
-            with self.open_source(project_id, dataset_id):
+            with self.open_source(project_id, dataset_id) as source:
                 frame, _ = parse_source(
-                    path, record["source_format"], self.limits, json.loads(record["parsing_options"])
+                    source, record["source_format"], self.limits, json.loads(record["parsing_options"])
                 )
+                _check_content(source, version["sha256"])
             return frame
         path = self._artifact("processed", version["storage_key"])
         with path.open("rb") as stream:
@@ -314,7 +324,7 @@ class DatasetStorage:
             ).fetchone() is None:
                 self._cleanup(stage, published)
 
-    def recover_unpublished(self):
+    def recover_unpublished(self, *, staging_only=False):
         """Clean known staging and unregistered artifacts under the writer lock."""
         removed = 0
         with closing(self.connect()) as db, write_transaction(db):
@@ -331,15 +341,21 @@ class DatasetStorage:
                     if not _ID.fullmatch(folder.name) or folder.is_symlink() or folder.is_junction() or not folder.is_dir():
                         continue
                     for artifact in folder.iterdir():
-                        if artifact.is_symlink() or artifact.is_junction() or not artifact.is_file():
-                            continue
                         pending = artifact.name.startswith(".") and artifact.name.endswith(".pending")
                         name = artifact.name[1:-8] if pending else artifact.name
-                        if pattern.fullmatch(name) and (pending or (area, f"{folder.name}/{name}") not in registered):
-                            artifact.unlink()
-                            removed += 1
-                    try:
-                        folder.rmdir()
-                    except OSError:
-                        pass
+                        if not pattern.fullmatch(name) or (not pending and (
+                            staging_only or (area, f"{folder.name}/{name}") in registered
+                        )):
+                            continue
+                        try:
+                            with _directory_chain(folder) as descriptor:
+                                if not _regular(_metadata(folder, descriptor, artifact.name)):
+                                    continue
+                                if descriptor is None:
+                                    artifact.unlink()
+                                else:
+                                    os.unlink(artifact.name, dir_fd=descriptor)
+                                removed += 1
+                        except OSError:
+                            continue
         return removed

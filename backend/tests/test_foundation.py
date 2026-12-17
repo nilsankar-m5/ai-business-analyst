@@ -58,6 +58,7 @@ def test_health_success(app_module):
         "success": True,
         "data": {
             "application": "AI Business Analyst",
+            "version": config.APP_VERSION,
             "backend": "online",
             "database": "connected",
         },
@@ -65,13 +66,16 @@ def test_health_success(app_module):
     }
 
 
-def test_health_database_unavailable(app_module, monkeypatch):
+def test_health_database_unavailable(app_module, monkeypatch, caplog):
     def unavailable():
         raise sqlite3.OperationalError("private diagnostic details")
 
     monkeypatch.setattr(app_module, "get_connection", unavailable)
     response = app_module.app.test_client().get("/api/v1/health")
     assert response.status_code == 503
+    assert "Database health check failed (OperationalError)" in caplog.text
+    assert "private diagnostic details" not in caplog.text
+    assert all(record.exc_info is None for record in caplog.records)
     assert response.get_json() == {
         "success": False,
         "data": None,

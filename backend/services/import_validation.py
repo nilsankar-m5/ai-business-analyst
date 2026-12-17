@@ -1,6 +1,7 @@
 import csv
 from dataclasses import dataclass
 import hashlib
+from io import TextIOWrapper
 import math
 import ntpath
 import os
@@ -99,14 +100,14 @@ def _resource(message="The dataset exceeds an import resource limit."):
     return ImportValidationError("RESOURCE_LIMIT", message)
 
 
-def _csv_encoding(path, selected):
+def _csv_encoding(stream, selected):
     allowed = {"utf-8", "utf-8-sig", "utf-16", "cp1252", "latin-1"}
     if selected is not None:
         if not isinstance(selected, str) or selected not in allowed:
             raise ImportValidationError("INVALID_ENCODING", "Select a supported CSV encoding.")
         return selected
-    with path.open("rb") as stream:
-        prefix = stream.read(4)
+    prefix = stream.read(4)
+    stream.seek(0)
     if prefix.startswith((b"\xff\xfe", b"\xfe\xff")):
         return "utf-16"
     return "utf-8-sig"
@@ -181,13 +182,14 @@ def validate_frame(frame, limits):
         raise ImportValidationError("INVALID_HEADER", "Column names must be unique non-empty strings.")
 
 
-def _read_csv(path, limits, options):
-    encoding = _csv_encoding(path, options.get("encoding"))
+def _read_csv(source, limits, options):
+    encoding = _csv_encoding(source, options.get("encoding"))
     delimiter = options.get("delimiter")
     if delimiter is not None and delimiter not in (",", ";", "\t", "|"):
         raise ImportValidationError("INVALID_DELIMITER", "Select comma, semicolon, tab or pipe.")
+    stream = TextIOWrapper(source, encoding=encoding, newline="")
     try:
-        with path.open(encoding=encoding, newline="") as stream:
+        try:
             if delimiter is None:
                 sample = stream.read(8192)
                 stream.seek(0)
@@ -201,6 +203,8 @@ def _read_csv(path, limits, options):
                     delimiter = ","
             reader = csv.reader(_csv_lines(stream, limits), delimiter=delimiter, strict=True)
             frame = _frame((row for row in reader if row), limits, infer_csv=True)
+        finally:
+            stream.detach()
     except UnicodeError:
         raise ImportValidationError(
             "ENCODING_REQUIRED", "The CSV cannot be decoded with this encoding.",
@@ -265,9 +269,9 @@ def _scan_xml(archive, member, limits):
                 element.clear()
 
 
-def validate_xlsx(path, limits):
+def validate_xlsx(stream, limits):
     try:
-        with ZipFile(path) as archive:
+        with ZipFile(stream) as archive:
             members = archive.infolist()
             if len(members) > limits.max_archive_members:
                 raise _resource("The workbook has too many ZIP members.")
@@ -299,37 +303,32 @@ def validate_xlsx(path, limits):
         raise ImportValidationError("INVALID_XLSX", "The workbook is corrupt or unsupported.") from None
 
 
-def _workbook(path, limits):
-    validate_xlsx(path, limits)
+def _workbook(stream, limits):
+    validate_xlsx(stream, limits)
+    stream.seek(0)
     try:
-        stream = path.open("rb")
-        try:
-            return load_workbook(stream, read_only=True, data_only=True, keep_links=False), stream
-        except BaseException:
-            stream.close()
-            raise
+        return load_workbook(stream, read_only=True, data_only=True, keep_links=False)
     except (BadZipFile, ElementTree.ParseError, InvalidFileException, ValueError, KeyError, IndexError, TypeError):
         raise ImportValidationError("INVALID_XLSX", "The workbook is corrupt or unsupported.") from None
 
 
-def worksheet_names(path, limits):
-    workbook, stream = _workbook(path, limits)
+def worksheet_names(stream, limits):
+    workbook = _workbook(stream, limits)
     try:
         return [sheet.title for sheet in workbook.worksheets]
     finally:
         workbook.close()
-        stream.close()
 
 
-def parse_source(path, kind, limits, options=None):
+def parse_source(stream, kind, limits, options=None):
     options = options or {}
     if kind == "csv":
         if set(options) - {"encoding", "delimiter"}:
             raise ImportValidationError("INVALID_OPTIONS", "These options are unavailable for CSV.")
-        return _read_csv(path, limits, options)
+        return _read_csv(stream, limits, options)
     if set(options) - {"worksheet"}:
         raise ImportValidationError("INVALID_OPTIONS", "These options are unavailable for XLSX.")
-    workbook, stream = _workbook(path, limits)
+    workbook = _workbook(stream, limits)
     try:
         names = [sheet.title for sheet in workbook.worksheets]
         selected = options.get("worksheet")
@@ -349,4 +348,3 @@ def parse_source(path, kind, limits, options=None):
             raise ImportValidationError("INVALID_XLSX", "Unable to read the selected worksheet.") from None
     finally:
         workbook.close()
-        stream.close()

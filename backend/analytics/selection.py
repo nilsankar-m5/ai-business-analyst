@@ -1,6 +1,7 @@
 """Read-only dataset resolution, role lookup and typed row filters."""
 
 from contextlib import closing
+from dataclasses import dataclass
 from numbers import Integral
 
 import numpy as np
@@ -28,6 +29,23 @@ def load_selection(storage, request):
             if row["semantic_role"] is not None
         }
     return version, frame, roles
+
+
+@dataclass(frozen=True)
+class VerifiedSelection:
+    scope: tuple[str, str, str]
+    version: dict
+    frame: pd.DataFrame
+    roles: dict
+
+    @classmethod
+    def load(cls, storage, request):
+        return cls((request.project_id, request.dataset_id, request.version_id), *load_selection(storage, request))
+
+    def for_request(self, request):
+        if self.scope != (request.project_id, request.dataset_id, request.version_id):
+            raise ImportValidationError("NOT_FOUND", "The requested dataset version was not found.", 404)
+        return self.version.copy(), self.frame.copy(deep=True), self.roles.copy()
 
 
 def require_columns(frame, columns):

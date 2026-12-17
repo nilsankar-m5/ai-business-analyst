@@ -267,6 +267,39 @@ def test_integrity_detection_and_safe_orphan_recovery(store, project):
         store._artifact("original", "../source.csv")
 
 
+@pytest.mark.parametrize(("suffix", "content"), [("csv", CSV), ("xlsx", workbook_bytes())])
+def test_source_parser_uses_the_verified_stream(store, project, monkeypatch, tmp_path, suffix, content):
+    dataset = store.import_dataset(project, BytesIO(content), f"source.{suffix}").dataset
+    original = store._artifact("original", dataset["source_key"])
+    substituted = tmp_path / f"replacement.{suffix}"
+    substituted.write_bytes(b"unverified replacement")
+    paths = iter([original, substituted])
+    monkeypatch.setattr(store, "_artifact", lambda *_: next(paths))
+    assert store.load_frame(project, dataset["id"]).iloc[0].tolist() == ["bolt", 2]
+    assert next(paths) == substituted
+    assert original.read_bytes() == content
+
+
+def test_startup_recovery_only_removes_abandoned_staging(store, project):
+    record = store.import_dataset(project, BytesIO(CSV), "data.csv").dataset
+    original = store.root / "original" / record["source_key"]
+    version = store.save_version(project, record["id"], record["active_version_id"],
+                                 store.load_frame(project, record["id"]), activate=True)
+    current = store.root / "processed" / version["storage_key"]
+    abandoned = current.with_name(f".{'f' * 32}.parquet.pending")
+    unregistered_final = current.with_name(f"{'e' * 32}.parquet")
+    unrelated = current.with_name(".notes.pending")
+    for path in (abandoned, unregistered_final, unrelated):
+        path.write_bytes(b"synthetic")
+    version_bytes = current.read_bytes()
+    assert store.recover_unpublished(staging_only=True) == 1
+    assert store.recover_unpublished(staging_only=True) == 0
+    assert not abandoned.exists()
+    assert original.read_bytes() == CSV
+    assert current.read_bytes() == version_bytes
+    assert unregistered_final.exists() and unrelated.exists()
+
+
 def test_old_database_data_survives_migration(store, tmp_path, monkeypatch):
     previous_database = tmp_path / "previous.db"
     with closing(sqlite3.connect(previous_database)) as db, db:

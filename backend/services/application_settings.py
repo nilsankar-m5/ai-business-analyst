@@ -2,7 +2,6 @@
 
 from contextlib import closing
 from dataclasses import replace
-import json
 import platform
 import sqlite3
 from typing import Annotated, Literal
@@ -102,20 +101,15 @@ class ApplicationIdentity(Contract):
     brand: str
     tagline: str
     website: str
-    version: str | None
+    version: str
     python: str
     sqlite: str
     platform: str
 
 
 def application_identity():
-    try:
-        manifest = json.loads((config.BASE_DIR / "frontend" / "package.json").read_text(encoding="utf-8"))
-        version = manifest.get("version")
-    except (OSError, ValueError, AttributeError):
-        version = None
     return ApplicationIdentity(
         name="AI Business Analyst", brand="Nilsankar's Lab", tagline="Explore. Experiment. Discover.",
-        website="https://nilsankar.vercel.app/", version=version if isinstance(version, str) else None,
+        website="https://nilsankar.vercel.app/", version=config.APP_VERSION,
         python=platform.python_version(), sqlite=sqlite3.sqlite_version, platform=platform.system(),
     )

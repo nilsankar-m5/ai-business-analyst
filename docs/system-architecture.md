@@ -55,3 +55,9 @@ The typed settings service supplies export defaults and an optional lower limit 
 ## Executive Reports and Settings integration in M12.4–M12.5
 
 Reports and Settings use local versioned REST endpoints and the shared application shell. Report access is pinned to project, dataset and immutable version, including evidence and downloads. HTML export provides the standalone browser print document. Application preferences govern downloads and new imports. Chromium PDF output and print-button invocation were verified. The native print dialog awaits manual review. Local storage inventory and confirmed disposable-cache cleanup remain separate from managed AI credentials. [API endpoints](api-specification.md#executive-reports-and-settings)
+
+## M14.4 production execution and storage
+
+The local production launcher uses one Waitress process with eight worker threads on `127.0.0.1:5000`. Run `.venv/Scripts/python.exe production.py` from `backend`. It initializes the existing Flask application and performs dataset staging recovery before accepting traffic. Recovery shares the SQLite writer lock with imports and version saves. It removes recognized abandoned staging files and preserves final files, including files whose registration is uncertain, for explicit review. Run `.venv/Scripts/python.exe app.py` for development. The settings and health APIs read the authoritative [root VERSION file](../VERSION), which Next.js embeds at build time.
+
+BI tools share a verified selection within one generated result and receive individual DataFrame copies. The selection is scoped to the project, dataset and immutable version and is discarded with the request. Original CSV and XLSX load paths parse the already-open verified stream and recheck its checksum before returning. [M14.4 verification](../codex-evidence/05-review/M14.4-task-log.md)

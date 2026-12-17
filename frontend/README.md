@@ -15,3 +15,9 @@ The Consultant uses the shared workspace selection and managed AI connection. Co
 ## Integration verification
 
 The M13 production smoke test covered initialization, health connectivity, navigation, report exports, persisted preferences, API outage recovery and stale report responses. Analytics Studio uses the saved row's original dataset version when reopening historical evidence. Browser print invocation passed. Native print-dialog acceptance remains open. [M13 verification and handover](../codex-evidence/04-test/M13.6-task-log.md)
+
+## Production mode and application version
+
+With frontend dependencies and loopback configuration in place, run `npm run build` and `npm run start` from `frontend`. Start the production API from `backend` with `.venv/Scripts/python.exe production.py`. The separate development commands remain `npm run dev` and `.venv/Scripts/python.exe app.py`. [Root setup instructions](../README.md#development-setup)
+
+Next.js embeds the authoritative [root VERSION file](../VERSION) at build time. The footer and Settings About display it even while the backend is unavailable. When the version changes, rebuild the frontend and restart Flask to refresh health and About API responses. The planned v1.0.0 remains pending M15 acceptance. [M14 handover](../codex-evidence/05-review/M14.5-task-log.md)

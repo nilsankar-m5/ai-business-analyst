@@ -11,6 +11,7 @@ from uuid import uuid4
 import pytest
 from pydantic import ValidationError
 
+from config import APP_VERSION
 from ai.connection import ConnectionManager, ConnectionSettings
 from ai.credentials import CredentialStore
 from services.application_settings import ApplicationSettings, PreferenceUpdate, Preferences, SettingsError, application_identity, privacy_information
@@ -257,7 +258,7 @@ def test_information_and_ai_credentials_remain_separate(workspace, tmp_path):
     information = privacy_information()
     assert information.cloud_connections == "deferred" and "explicit authorization" in information.authorization
     identity = application_identity()
-    assert identity.website == "https://nilsankar.vercel.app/" and identity.version == "0.1.0"
+    assert identity.website == "https://nilsankar.vercel.app/" and identity.version == APP_VERSION
     with closing(storage.connect()) as db:
         public = db.execute("SELECT preferences_json FROM application_preferences").fetchone()[0]
         assert secret not in public and "openai" not in public

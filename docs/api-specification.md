@@ -18,7 +18,7 @@ Responses use 200 for reads and successful updates, and 201 for project creation
 
 | Method | Path | Request | Success data |
 | --- | --- | --- | --- |
-| GET | /health | None | Successful health reports `{application, backend, database}`. Database unavailability returns 503. |
+| GET | /health | None | Successful health reports `{application, version, backend, database}`. Database unavailability returns 503. |
 | GET | /home/summary | None | `{project_count, dataset_count, recent_projects: Project[]}`, up to five recent projects |
 | GET | /projects | Pagination query | Page of Project |
 | POST | /projects | JSON `{name}` | Project |

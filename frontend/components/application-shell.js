@@ -37,7 +37,7 @@ function Sidebar({ pathname, collapsed, onToggle, onOpenConnection }) {
         </Link>
         <Button
           variant="icon"
-          className={collapsed ? "mt-2 w-10 text-link" : "ml-auto size-7 min-h-7 border-transparent bg-transparent"}
+          className={`text-link hover:border-link/40 hover:bg-selected focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link ${collapsed ? "mt-2 w-10" : "ml-auto size-7 min-h-7 border-transparent bg-transparent"}`}
           aria-label={toggleLabel}
           title={toggleLabel}
           aria-expanded={!collapsed}
@@ -124,7 +124,10 @@ function Footer() {
         <p className="font-medium">An initiative of Nilsankar&apos;s Lab</p>
         <p className="mt-0.5">Explore. Experiment. Discover.</p>
       </div>
-      <a href="https://nilsankar.vercel.app/" target="_blank" rel="noopener noreferrer" className="break-all text-link hover:underline">https://nilsankar.vercel.app/</a>
+      <div className="ml-auto min-w-0 text-right">
+        <a href="https://nilsankar.vercel.app/" target="_blank" rel="noopener noreferrer" className="break-all text-link hover:underline">https://nilsankar.vercel.app/</a>
+        <p className="mt-0.5">v{process.env.NEXT_PUBLIC_APP_VERSION}</p>
+      </div>
     </footer>
   );
 }

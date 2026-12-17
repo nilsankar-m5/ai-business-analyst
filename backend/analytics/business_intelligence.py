@@ -16,7 +16,7 @@ from analytics.bi_contracts import BIEvidence, BIInterpretation, BILimitation, B
 from analytics import bi_modules
 from analytics.contracts import MAX_SNAPSHOT_BYTES, AggregateMetric, DatasetScope, KPIMetric
 from analytics.kpis import KPI_REGISTRY
-from analytics.selection import load_selection
+from analytics.selection import VerifiedSelection
 from database.migrations import write_transaction
 from database.repositories import business_intelligence
 from services.dataset_profiling import NUMERIC_ROLES, profile_dataset
@@ -52,12 +52,12 @@ class BusinessIntelligence:
         version = self.storage.get_version(scope.project_id, scope.dataset_id, scope.version_id)
         report = _Insights(self.storage, self.executor, scope, request, version["sha256"])
         try:
-            _, frame, roles = load_selection(self.storage, scope)
+            selection = VerifiedSelection.load(self.storage, scope)
         except (ImportValidationError, OSError):
             report.limitations.append(_limitation("dataset_unavailable", "The selected dataset version could not be read or verified."))
             status = "unavailable"
         else:
-            report.build(frame, roles)
+            report.build(selection)
             status = "complete" if report.findings else "insufficient_data" if report.evidence else "unavailable"
         interpretations, provider, model = (), None, None
         if request.interpret:
@@ -154,7 +154,9 @@ class _Insights:
 
     def calculate(self, tool, *, extra_filters=(), **arguments):
         args = {**arguments, "filters": [rule.model_dump() for rule in self.request.filters] + list(extra_filters)}
-        reply = self.executor.execute_scoped(self.scope, ToolCallRequest(call_id=uuid4(), name=tool, arguments=args))
+        reply = self.executor.execute_scoped(
+            self.scope, ToolCallRequest(call_id=uuid4(), name=tool, arguments=args), selection=self.selection,
+        )
         if not reply.evidence:
             code = reply.error.code if reply.error else "evidence_unavailable"
             self.limitations.append(_limitation(code, "The requested calculation could not produce stored evidence.", tool))
@@ -175,7 +177,9 @@ class _Insights:
                 self.limitations.append(_limitation("calculation_limited", "The calculation had incomplete or unavailable inputs.", tool))
         return snapshot, ref
 
-    def build(self, frame, roles):
+    def build(self, selection):
+        self.selection = selection
+        _, frame, roles = selection.for_request(self.scope)
         profile = profile_dataset(frame, roles=roles, limits=self.storage.limits, top_values=0)
         cols = profile["columns"]
         words = set(re.findall(r"\w+", f"{self.request.objective} {self.request.business_context}".casefold()))
