@@ -372,10 +372,13 @@ Codex encountered a workspace permission restriction when attempting to create `
 
 ## M13 — System Integration and Testing
 
-- **Proposed commit message:** `test: complete system integration and regression verification`
-- **Commit hash:** Pending Engineer checkpoint.
-- **Commit timestamp:** Pending Engineer checkpoint.
-- **Final change statistics:** Pending Engineer checkpoint.
+- **Commit message:** `test: complete system integration and regression verification`
+- **Commit hash:** `2d5b91c404011035f94a880b9d2e5769d4da11f4`
+- **Author:** `nilsankar-m5`
+- **Branch:** `main`
+- **Commit timestamp:** 2026-12-17 19:20:12 +0530
+- **Final change statistics:** 29 files changed, 874 insertions, 11 deletions.
+- **Git checkpoint:** The Engineer manually staged and committed the milestone under the AGENTS.md publishing policy. Staging and commit creation succeeded, and staged whitespace validation passed.
 - **Remote publishing status:** Pending Engineer push and synchronization.
 - **Engineer approval:** M13.1–M13.5 approved. M13.6 documentation and evidence await Engineer review and manual publishing.
 - **Correction:** Saved analytical result, evidence and chart reads enforce supplied dataset and version identifiers. Analytics Studio passes the saved result's original version. Regression coverage checks mismatched dataset and version. Existing project-only lookups remain supported. M13.3 and M13.4–M13.5 required no application code changes.
