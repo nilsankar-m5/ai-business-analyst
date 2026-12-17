@@ -390,10 +390,13 @@ Codex encountered a workspace permission restriction when attempting to create `
 ## M14 — Engineering Review and Refinement
 
 - **Objective:** Review engineering and release risks, implement approved corrections, and prepare the milestone for manual publishing.
-- **Proposed commit message:** `refactor: improve production readiness and introduce application versioning`
-- **Commit hash:** Pending Engineer checkpoint.
-- **Commit timestamp:** Pending Engineer checkpoint.
-- **Final change statistics:** Pending Engineer checkpoint.
+- **Commit message:** `refactor: improve production readiness and introduce application versioning`
+- **Commit hash:** `038e9f76159b44b3625672feb87a62c998d0fc2c`
+- **Author:** `nilsankar-m5`
+- **Branch:** `main`
+- **Commit timestamp:** 2026-12-17 19:50:31 +0530
+- **Final change statistics:** 37 files changed, 942 insertions, 70 deletions.
+- **Git checkpoint:** The Engineer manually staged and committed the milestone under the AGENTS.md publishing policy. Staging and commit creation succeeded, and staged whitespace validation passed.
 - **Remote publishing status:** Pending Engineer push and synchronization.
 - **Engineer approval:** M14.1–M14.4 approved. M14.5 documentation and evidence await Engineer review and manual publishing.
 - **Corrections:** Windows loopback Waitress launch, execution-scoped BI dataset reuse, checksum verification and same-stream parsing, writer-locked staging recovery preserving unregistered final files, and sanitized health logs.
