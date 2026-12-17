@@ -105,3 +105,9 @@ Synthetic fixtures verify preference defaults, rollback-safe updates, database r
 ## Executive Reports and Settings integration
 
 REST contract tests use synthetic data and temporary storage. They cover scoped report and evidence access, immutable snapshots, downloads, confirmed deletion, persisted preferences, upload enforcement, and confirmed cache cleanup. Service regression tests cover redirected filesystem entries, credential separation and source integrity. Chrome verification uses isolated local services and a synthetic workspace. The M12 run exercised report creation, evidence inspection, saved report reopening, attachment downloads, print-button invocation, preference refresh and managed cleanup. Chromium produced a PDF from the standalone document. The native print dialog awaits manual review. [M12.6 verification summary](../codex-evidence/03-build/M12.6-task-log.md).
+
+## M13 system integration
+
+Use the [system integration test plan](system-integration-test-plan.md) to sequence scenarios and distinguish prior milestone results from new checks. The M13.2 verification uses a synthetic CSV and a two-sheet XLSX. It exercises initialization, import, profile and quality, confirmed version creation, eight analytical operations, scope rejection, restart and Chrome navigation. [M13.1–M13.2 evidence](../codex-evidence/04-test/M13.1-M13.2-task-log.md)
+
+M13.6 carried forward the full M13.5 regression with 392 backend passes and one restricted filesystem-link skip previously passed on Windows, seven SSE parser passes, ESLint, dependency and whitespace checks, and a fresh build with production Chrome. Controlled provider validation, PTO and checkpoint recovery passed. The live Ollama calculation matched the expected mean and the claim was withheld. [Consolidated results and acceptance items](../codex-evidence/04-test/M13.6-task-log.md)

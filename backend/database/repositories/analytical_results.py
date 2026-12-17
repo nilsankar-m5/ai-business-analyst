@@ -21,13 +21,15 @@ def insert(connection, result, request_json, result_json):
     ))
 
 
-def get(connection, project_id, result_id):
+def get(connection, project_id, result_id, *, dataset_id=None, version_id=None):
     row = connection.execute("""
         SELECT r.request_json, r.result_json, v.version_number
         FROM analytical_results r JOIN dataset_versions v ON v.id = r.version_id
         WHERE r.project_id = ? AND r.id = ?
+          AND (? IS NULL OR r.dataset_id = ?)
+          AND (? IS NULL OR r.version_id = ?)
           AND json_extract(r.request_json, '$.origin') IS NOT 'agent_tool'
-    """, (project_id, result_id)).fetchone()
+    """, (project_id, result_id, dataset_id, dataset_id, version_id, version_id)).fetchone()
     if row is None:
         return None
     return {

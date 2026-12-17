@@ -92,6 +92,12 @@ def test_chart_evidence_pagination_and_scope(app_module, client, scope):
     mixed_scope = {**scope, "dataset_id": other_dataset["id"]}
     problem(execute(client, mixed_scope), 404, "NOT_FOUND")
     problem(client.get(ANALYTICS + "/results", query_string=mixed_scope), 404, "NOT_FOUND")
+    for part in ("", "/evidence", "/chart"):
+        path = f"{ANALYTICS}/results/{chart_id}{part}"
+        assert client.get(path, query_string=scope).status_code == 200
+        problem(client.get(path, query_string=mixed_scope), 404, "NOT_FOUND")
+        problem(client.get(path, query_string={**scope, "version_id": other_dataset["active_version_id"]}),
+                404, "NOT_FOUND")
     with closing(app_module.storage.connect()) as db:
         assert db.execute("PRAGMA foreign_key_check").fetchall() == []
         with pytest.raises(sqlite3.IntegrityError, match="FOREIGN KEY"):

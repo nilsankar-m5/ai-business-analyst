@@ -370,4 +370,16 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Limitations:** The native browser print dialog awaits manual review. Google Drive, Google OAuth and storage relocation remain deferred.
 - **Evidence:** [Report backend](03-build/M12.1-M12.2-task-log.md) · [Settings backend](03-build/M12.3-task-log.md) · [API and browser integration](03-build/M12.4-M12.5-task-log.md) · [M12.6 handover](03-build/M12.6-task-log.md)
 
+## M13 — System Integration and Testing
 
+- **Proposed commit message:** `test: complete system integration and regression verification`
+- **Commit hash:** Pending Engineer checkpoint.
+- **Commit timestamp:** Pending Engineer checkpoint.
+- **Final change statistics:** Pending Engineer checkpoint.
+- **Remote publishing status:** Pending Engineer push and synchronization.
+- **Engineer approval:** M13.1–M13.5 approved. M13.6 documentation and evidence await Engineer review and manual publishing.
+- **Correction:** Saved analytical result, evidence and chart reads enforce supplied dataset and version identifiers. Analytics Studio passes the saved result's original version. Regression coverage checks mismatched dataset and version. Existing project-only lookups remain supported. M13.3 and M13.4–M13.5 required no application code changes.
+- **Coverage:** CSV/XLSX import and cleaning, deterministic analytics, controlled provider and agent validation with PTO recovery, all four BI modules, executive reports and exports, settings, storage preservation, historical evidence, restart persistence, API outage recovery, duplicate submissions and stale responses.
+- **Verification:** 392 backend tests and seven frontend SSE parser tests passed. The restricted filesystem-link skip previously passed separately on Windows. ESLint, dependency and whitespace checks, a fresh production build with the scope correction, and production Chrome verification passed. Synthetic originals matched their bytes and SHA-256, and protected storage survived cleanup.
+- **Limitations:** The live Ollama calculation matched the expected mean and failed claim validation. The application published no unsupported factual claim. Paid OpenAI inference was outside the run. Native print-dialog acceptance awaits the Engineer. Google Drive, Google OAuth and storage relocation remain deferred.
+- **Deliverables:** Finalized system integration plan, testing strategy, roadmap, READMEs, technical documentation and the Test-stage evidence pack. [M13.6 task log](04-test/M13.6-task-log.md)

@@ -22,7 +22,7 @@ function History({ history, page, setPage, open, busy }) {
         empty="No analyses have been saved for this dataset."
         rows={data.items.map(item => [
           labelFor(item.formula_id), `Version ${item.version_number}`, labelFor(item.status), new Date(item.created_at).toLocaleString(),
-          <Button key={item.id} disabled={busy} onClick={() => open(item.id)} aria-label={`Open ${labelFor(item.formula_id)} · version ${item.version_number}`}>Open</Button>,
+          <Button key={item.id} disabled={busy} onClick={() => open(item)} aria-label={`Open ${labelFor(item.formula_id)} · version ${item.version_number}`}>Open</Button>,
         ])} />
       {data.total > pageSize && <div className="flex items-center gap-3 text-xs">
         <Button disabled={busy || page === 1} onClick={() => setPage(page - 1)}>Previous analyses</Button>
@@ -96,7 +96,7 @@ function AnalysisRun({ model, scope, profile, caps, operation }) {
       onSubmit={body => request(`${base}/execute`, body, "chart")} />}
     {chart && <ResultDisplay record={chart} />}
     <History {...{ history, page, setPage }} busy={action.busy}
-      open={id => request(apiPath(`${base}/results/${id}`, { project_id: scope.project_id }), undefined, "analysis")} />
+      open={item => request(apiPath(`${base}/results/${item.id}`, { ...scope, version_id: item.version_id }), undefined, "analysis")} />
   </div>;
 }
 

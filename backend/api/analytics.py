@@ -34,9 +34,12 @@ OPERATION_LABELS = {
 }
 
 
-class ResultsQuery(Pagination, Scope):
+class ResultScope(Scope):
     dataset_id: Id | None = None
     version_id: Id | None = None
+
+
+class ResultsQuery(Pagination, ResultScope):
     operation: Operation | None = None
 
 
@@ -145,13 +148,15 @@ def analytics_api(storage, allowed_origins):
     @api.get("/results/<result_id>", defaults={"part": None})
     @api.get("/results/<result_id>/<any(evidence,chart):part>")
     def entry(result_id, part):
-        scope = query_fields(Scope)
+        scope = query_fields(ResultScope)
         try:
             result_id = str(UUID(result_id))
         except ValueError:
             raise ImportValidationError("INVALID_ANALYTICAL_REQUEST", "Supply a valid analytical result ID.") from None
         with closing(storage.connect()) as db:
-            record = analytical_results.get(db, scope.project_id, str(result_id))
+            record = analytical_results.get(
+                db, scope.project_id, str(result_id), dataset_id=scope.dataset_id, version_id=scope.version_id,
+            )
         if record is None:
             not_found("Analytical result")
         if part == "evidence":

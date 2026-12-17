@@ -86,3 +86,7 @@ The API enforces local origin checks and the existing mutation header. Clients s
 Application preference updates accept only declared fields and carry no credentials or cloud authorization state. Cleanup uses a one-use, expiring preview tied to file identity. Directory traversal rejects symbolic links, junctions and reparse points. Cleanup accepts no paths and leaves protected originals, databases, reports, analytical results and conversation records intact. [Settings and privacy specification](settings-and-privacy.md).
 
 Report downloads and evidence reads use the same project, dataset and immutable version scope as the saved report. Confirmed report deletion targets that snapshot only. The standalone HTML print document escapes report content and uses a restrictive content security policy. Objective omission applies to the dedicated export field, so report authors should keep secrets out of all report prose.
+
+### Saved analytical results
+
+Saved result, evidence and chart reads require the project and enforce any supplied dataset and version identifiers. Analytics Studio sends both identifiers from the saved row's scope, so a version change cannot silently substitute the active version when opening a historical result. Existing project-only lookups remain supported. The version-mismatch and cross-dataset regressions are recorded in [M13.1–M13.2](../codex-evidence/04-test/M13.1-M13.2-task-log.md).

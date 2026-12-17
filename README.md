@@ -77,3 +77,7 @@ For verification, run `.venv/Scripts/python.exe -m pytest -q` from backend and `
 ### AI Consultant
 
 Import a dataset, select its version and connect an eligible AI model through **AI Connection**. Open **AI Consultant** to create or reopen a dataset conversation, ask a question, watch analytical progress and inspect supporting evidence. Findings are presented after evidence validation. Conversations and completed runs are stored locally. A deferred response can offer **Continue Response** when its original model is connected. OpenAI requests require fresh approval before transmitting relevant business context.
+
+## System integration verification
+
+M13 verified isolated data-to-report workflows, historical evidence, controlled AI, restart persistence, API outage recovery and request isolation. The fresh production build and Chrome smoke checks included the saved analytical result scope correction. The live Ollama claim was withheld after validation failed, and native print-dialog acceptance remains open. [M13 verification and handover](codex-evidence/04-test/M13.6-task-log.md)

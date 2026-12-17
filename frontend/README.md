@@ -11,3 +11,7 @@ Run `npm run lint` and `npm run build` from this directory. See the [design spec
 ## AI Consultant
 
 The Consultant uses the shared workspace selection and managed AI connection. Conversation and message history are loaded from the local API. The browser subscribes to scoped execution progress and fetches validated findings and evidence separately. Use **Stop execution** to request a cooperative stop. Closing or changing routes ends browser reception. Refresh an execution after a network interruption and use **Continue Response** only when a deferred checkpoint is eligible.
+
+## Integration verification
+
+The M13 production smoke test covered initialization, health connectivity, navigation, report exports, persisted preferences, API outage recovery and stale report responses. Analytics Studio uses the saved row's original dataset version when reopening historical evidence. Browser print invocation passed. Native print-dialog acceptance remains open. [M13 verification and handover](../codex-evidence/04-test/M13.6-task-log.md)

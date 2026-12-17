@@ -68,9 +68,11 @@ Responses use 200 for reads and successful updates, and 201 for project creation
 | GET | /analytics/kpis | None | KPI definitions, formulas, required and optional roles, unit requirements, applicability and limitations |
 | POST | /analytics/execute | Tagged analytical request as JSON and the local action header | 201 with `{request, result, version_number}` |
 | GET | /analytics/results | `project_id` and optional `dataset_id, version_id, operation, page, page_size` | Page of snapshot summaries with version, status, timestamps and evidence IDs |
-| GET | /analytics/results/{result_id} | `project_id` | `{request, result, version_number}` |
-| GET | /analytics/results/{result_id}/evidence | `project_id` | Structured evidence including deterministic calculation content |
-| GET | /analytics/results/{result_id}/chart | `project_id` | `{reference, specification}` for a saved chart result |
+| GET | /analytics/results/{result_id} | `project_id` and optional `dataset_id, version_id` | `{request, result, version_number}` |
+| GET | /analytics/results/{result_id}/evidence | `project_id` and optional `dataset_id, version_id` | Structured evidence including deterministic calculation content |
+| GET | /analytics/results/{result_id}/chart | `project_id` and optional `dataset_id, version_id` | `{reference, specification}` for a saved chart result |
+
+Supplied dataset and version IDs must match the saved result or the endpoint returns 404. Analytics Studio supplies both IDs from the saved-result selection, using the historical result's version even when the workspace has a newer active version. Project-only callers can continue to open known results within their project.
 
 Every execution requires explicit `project_id, dataset_id, version_id, operation`. The operation is one of `statistics, kpi, trend, period_comparison, correlation, group_comparison, outliers, chart`. Optional typed `filters` combine with AND. For example, a regional revenue summary can send `{"operation":"statistics","kind":"numeric","columns":["revenue"],"filters":[{"column":"region","operator":"equals","value":"East"}]}` with the three scope IDs. Request JSON Schema is available from capabilities. For detailed calculation and chart source conventions see the [engine specification](analytical-engine.md).
 
