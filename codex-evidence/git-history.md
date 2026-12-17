@@ -337,3 +337,18 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Verification:** 355 backend tests passed, including ten new BI tests. Dependency consistency, whitespace checks and synthetic source integrity verification passed.
 - **Live AI verification:** Ollama granite4.2:3b returned malformed claim envelopes. AI interpretation was withheld, while the deterministic mean revenue of 200.0 remained available and was successfully retrieved from SQLite.
 - **Status:** Intermediate M11 checkpoint completed and committed locally. M11.3–M11.8 remain pending.
+
+## M11.3–M11.8 — Business Intelligence Modules Completion
+
+- **Lifecycle stage:** Build
+- **Commit:** `0a58b4e54dd413a5e8fd51c5bc1eaa1a3105d159`
+- **Commit message:** `feat: complete business intelligence modules and frontend integration`
+- **Author:** nilsankar-m5
+- **Date:** 17 December 2026, 14:51:33 IST
+- **Branch:** main
+- **Changes:** 33 files changed, 1,780 insertions, 141 deletions.
+- **Deliverables:** Root Cause Analysis, Risk Assessment, Opportunity Discovery, versioned BI REST API, integration of all four BI screens, documentation and execution evidence.
+- **Verification:** 373 backend tests, seven SSE parser tests, Chrome functional verification, frontend production build, ESLint, dependency consistency, Git whitespace and source SHA-256 integrity checks passed.
+- **Limitations:** Live Ollama interpretation reached its output limit. Deterministic findings were preserved. BI execution remains synchronous.
+- **Git execution:** Manually committed by the Engineer following Codex index-lock permission failure.
+- **Evidence:** [M11.8 completion record](03-build/M11.8-task-log.md).
