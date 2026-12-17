@@ -16,3 +16,13 @@ def get(db, scope, result_id):
         SELECT * FROM business_intelligence_results
         WHERE project_id=? AND dataset_id=? AND version_id=? AND id=?
     """, (scope.project_id, scope.dataset_id, scope.version_id, str(result_id))).fetchone()
+
+
+def page(db, scope, module, limit, offset):
+    return db.execute("""
+        SELECT id, module, created_at, json_extract(result_json, '$.objective') AS objective,
+               json_extract(result_json, '$.status') AS status
+        FROM business_intelligence_results
+        WHERE project_id=? AND dataset_id=? AND version_id=? AND module=?
+        ORDER BY created_at DESC, id DESC LIMIT ? OFFSET ?
+    """, (scope.project_id, scope.dataset_id, scope.version_id, module, limit, offset)).fetchall()

@@ -108,9 +108,6 @@ def test_shared_contracts_and_scope_isolation(workspace):
         service.generate(foreign, BIRequest())
     with pytest.raises(ValueError):
         BIRequest(comparison=Period(start="2026-02-01", end="2026-03-01"))
-    for module in ("root_cause", "risk_assessment", "opportunity_discovery"):
-        with pytest.raises(ImportValidationError, match="not implemented"):
-            service.generate(scope, BIRequest(module=module))
     with closing(storage.connect()) as db:
         assert db.execute("SELECT count(*) FROM business_intelligence_results").fetchone()[0] == 1
 

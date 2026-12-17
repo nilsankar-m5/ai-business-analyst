@@ -13,6 +13,7 @@ from ai.agent.state import ExecutionLimits
 from ai.agent.token_budget import TokenPolicy
 from ai.agent.tool_executor import ToolExecutor
 from analytics.bi_contracts import BIEvidence, BIInterpretation, BILimitation, BIRequest, BIResult, Insight
+from analytics import bi_modules
 from analytics.contracts import MAX_SNAPSHOT_BYTES, AggregateMetric, DatasetScope, KPIMetric
 from analytics.kpis import KPI_REGISTRY
 from analytics.selection import load_selection
@@ -48,8 +49,6 @@ class BusinessIntelligence:
     def generate(self, scope: DatasetScope, request: BIRequest, *, ai_context: ExecutionContext | None = None):
         scope = DatasetScope.model_validate(scope.model_dump())
         request = BIRequest.model_validate(request.model_dump())
-        if request.module != "insights":
-            raise ImportValidationError("BI_MODULE_UNAVAILABLE", "The selected intelligence module is not implemented.", 422)
         version = self.storage.get_version(scope.project_id, scope.dataset_id, scope.version_id)
         report = _Insights(self.storage, self.executor, scope, request, version["sha256"])
         try:
@@ -124,7 +123,12 @@ class BusinessIntelligence:
         refs = tuple(dict.fromkeys(item.evidence for item in report.findings if item.evidence in supported))[:5]
         if not refs:
             return (), None, None, unavailable
-        prompt = ("Interpret the supplied evidence for an AI Insights review. Include a supported numerical anchor "
+        objective = {
+            "insights": "summarize observed performance", "root_cause": "suggest investigations without causal attribution",
+            "risk_assessment": "explain observed risk signals without prediction",
+            "opportunity_discovery": "suggest pilots without promising gains",
+        }[request.module]
+        prompt = (f"Use the supplied evidence to {objective}. Include a supported numerical anchor "
                   "for any recommendation. Use only the supplied calculations. Objective: " + safe_text(request.objective))
         try:
             run = self.agent.run(AgentRequest(question=prompt), context,
@@ -148,8 +152,8 @@ class _Insights:
         self.storage, self.executor, self.scope, self.request, self.checksum = storage, executor, scope, request, checksum
         self.evidence, self.findings, self.limitations = [], [], []
 
-    def calculate(self, tool, **arguments):
-        args = {**arguments, "filters": [rule.model_dump() for rule in self.request.filters]}
+    def calculate(self, tool, *, extra_filters=(), **arguments):
+        args = {**arguments, "filters": [rule.model_dump() for rule in self.request.filters] + list(extra_filters)}
         reply = self.executor.execute_scoped(self.scope, ToolCallRequest(call_id=uuid4(), name=tool, arguments=args))
         if not reply.evidence:
             code = reply.error.code if reply.error else "evidence_unavailable"
@@ -184,6 +188,20 @@ class _Insights:
             self.limitations.append(_limitation("metric_mapping_required", "No eligible numeric measure was identified. Select a metric explicitly."))
         dates = self._dimension(cols, self.request.date_column, "datetime")
         groups = self._dimension(cols, self.request.group_column, "category")
+        if self.request.module != "insights":
+            eligible = []
+            for metric in mapped:
+                if isinstance(metric, KPIMetric):
+                    definition = KPI_REGISTRY.get(metric.kpi)
+                    if definition is None or not all(role in metric.mappings for role in definition.required_roles):
+                        self.limitations.append(_limitation("kpi_mapping_required", "Explicit KPI role mappings are required."))
+                        continue
+                elif metric.column and metric.column not in frame.columns:
+                    self.limitations.append(_limitation("metric_column_unavailable", "The mapped metric column is missing."))
+                    continue
+                eligible.append(metric)
+            bi_modules.build(self, eligible, dates, groups)
+            return
         columns = []
         for metric in mapped:
             if isinstance(metric, KPIMetric):

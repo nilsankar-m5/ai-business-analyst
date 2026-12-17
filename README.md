@@ -1,6 +1,6 @@
 # AI Business Analyst
 
-**Under development · M10 Agentic AI Engine verified and Engineer-approved**
+**Under development · M11 Business Intelligence verified and Engineer-approved**
 
 A Nilsankar's Lab project for the GeeksforGeeks × OpenAI Build with Codex Challenge.
 
@@ -18,7 +18,9 @@ The backend analytical engine calculates descriptive statistics, business KPIs, 
 
 The AI Connection panel and Settings configure Ollama or OpenAI, select a compatible model and optionally remember an OpenAI key with Windows DPAPI. Home and the sidebar show live connection state. A fixed synthetic diagnostic supports JSON or streaming output. Every OpenAI diagnostic and Consultant request needs separate authorization. Data management and analytics run independently of the AI connection. See the [M9 verification and approval](codex-evidence/03-build/M9.8-task-log.md).
 
-AI Consultant runs scoped analytical tools, persists local conversations, streams execution progress, and presents validated findings with supporting evidence. The live Chrome verification used Ollama `granite4.2:3b` to calculate and validate mean revenue from a synthetic dataset. AI Insights, Root Cause, Risk Assessment, Opportunities and Reports remain previews. See the [M10 verification and completion evidence](codex-evidence/03-build/M10.9-task-log.md).
+AI Consultant runs scoped analytical tools, persists local conversations, streams execution progress, and presents validated findings with supporting evidence. See the [M10 verification and completion evidence](codex-evidence/03-build/M10.9-task-log.md).
+
+AI Insights summarizes observed performance and data quality. Root Cause Analysis examines changes, related segments and associations that warrant investigation. Risk Assessment applies explicit thresholds to observed signals. Opportunity Discovery compares groups and can illustrate hypothetical gap closure. Each module saves evidence-backed findings for the selected dataset version. Deterministic BI works offline, and optional AI interpretation requires a managed connection. Executive Reports remains a preview. See the [M11 verification evidence](codex-evidence/03-build/M11.8-task-log.md).
 
 ## Planned capabilities
 

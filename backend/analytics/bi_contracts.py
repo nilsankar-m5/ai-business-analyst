@@ -10,9 +10,17 @@ from analytics.contracts import AnalyticalWarning, Contract, DatasetScope, Filte
 
 
 Module = Literal["insights", "root_cause", "risk_assessment", "opportunity_discovery"]
-Category = Literal["kpi", "performance", "trend", "period_comparison", "group_comparison", "anomaly", "quality"]
+Category = Literal["kpi", "performance", "trend", "period_comparison", "group_comparison", "anomaly", "quality",
+                   "contribution", "association", "concentration", "variability", "performance_gap"]
 Objective = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=512)]
 MetricPath = Annotated[tuple[str, ...], Field(min_length=1, max_length=4)]
+Direction = Literal["higher_is_better", "lower_is_better"]
+
+
+class RiskThresholds(Contract):
+    deterioration_percent: Annotated[float, Field(gt=0)] | None = None
+    concentration_percent: Annotated[float, Field(gt=0, le=100)] | None = None
+    variability_ratio: Annotated[float, Field(gt=0)] | None = None
 
 
 class BIRequest(Contract):
@@ -28,6 +36,10 @@ class BIRequest(Contract):
     comparison: Period | None = None
     filters: tuple[Filter, ...] = Field(default=(), max_length=20)
     interpret: bool = False
+    direction: Direction | None = None
+    factor_columns: tuple[Name, ...] = Field(default=(), max_length=4)
+    risk_thresholds: RiskThresholds = Field(default_factory=RiskThresholds)
+    scenario_fraction: Annotated[float, Field(gt=0, le=1)] | None = None
 
     @model_validator(mode="after")
     def paired_comparison(self):
@@ -43,6 +55,21 @@ class BIEvidence(Contract):
     method: str
     method_revision: str
     generated_at: AwareDatetime
+
+
+class RiskAssessment(Contract):
+    method: str
+    threshold: float | None = None
+    classification: Literal["elevated", "unclassified"] = "unclassified"
+
+
+class OpportunityScenario(Contract):
+    kind: Literal["hypothetical"] = "hypothetical"
+    baseline: int | float
+    benchmark: int | float
+    gap_fraction: Annotated[float, Field(gt=0, le=1)]
+    illustrative_value: int | float
+    unit: str | None = None
 
 
 class Insight(Contract):
@@ -61,6 +88,10 @@ class Insight(Contract):
     warnings: tuple[AnalyticalWarning, ...] = ()
     assumptions: tuple[str, ...] = ()
     limitations: tuple[str, ...] = ()
+    classification: Literal["observed", "association", "potential_contributor", "risk_signal", "opportunity"] = "observed"
+    related_evidence: tuple[EvidenceReference, ...] = Field(default=(), max_length=4)
+    risk: RiskAssessment | None = None
+    scenario: OpportunityScenario | None = None
 
 
 class BILimitation(Contract):
@@ -102,6 +133,8 @@ class BIResult(Contract):
             raise ValueError("BI evidence must match the trusted immutable scope.")
         if any(item.evidence not in refs for item in (*self.findings, *self.interpretations)):
             raise ValueError("Every finding requires registered evidence.")
+        if any(ref not in refs for item in self.findings for ref in item.related_evidence):
+            raise ValueError("Supporting references must belong to the report.")
         if (self.status == "complete") != bool(self.findings):
             raise ValueError("A complete BI result requires a finding.")
         if (self.interpretation_status == "validated") != bool(self.interpretations):

@@ -47,7 +47,7 @@ function kpiConfig(form) {
   };
 }
 
-function metricConfig(form) {
+export function metricConfig(form) {
   if (form.metricKind === "kpi") return { kind: "kpi", ...kpiConfig(form) };
   const { aggregation } = form;
   if (!form.metricColumn && aggregation !== "count") throw Error("Select a metric column.");
@@ -59,13 +59,13 @@ function metricConfig(form) {
   };
 }
 
-function dateRange(start, end, required) {
+export function dateRange(start, end, required) {
   if (!required && !start && !end) return undefined;
   if (!start || !end || start >= end) throw Error("Enter an end date after the start date.");
   return { start, end };
 }
 
-function filterPayload(filters) {
+export function filterPayload(filters) {
   return filters.map(({ column, operator, type, value }) => {
     if (!column) throw Error("Select a column for each filter.");
     if (["is_missing", "is_not_missing"].includes(operator)) return { column, operator };
@@ -124,7 +124,7 @@ function buildRequest(scope, operation, form) {
     comparison: dateRange(form.start, form.end, true) };
 }
 
-function KpiFields({ caps, columns, form, change }) {
+function KpiFields({ caps, columns, form, change, explicitKpi }) {
   const definition = caps.kpis.find(item => item.identifier === form.kpi);
   if (!definition) return null;
   const field = (bag, key) => value => change(bag, { ...form[bag], [key]: value });
@@ -138,7 +138,7 @@ function KpiFields({ caps, columns, form, change }) {
     <p className="text-xs text-muted">{definition.business_definition}. {definition.applicability}</p>
     {[...definition.required_roles, ...definition.optional_roles].map(role => <div className={grid} key={role}>
       <SelectField label={labelFor(role)} value={form.mappings[role]} options={columns}
-        placeholder={definition.inferable_roles.includes(role) ? "Infer from a unique role" : "Map a column…"}
+        placeholder={!explicitKpi && definition.inferable_roles.includes(role) ? "Infer from a unique role" : "Map a column…"}
         onChange={field("mappings", role)} />
       {definition.dimensional_roles.includes(role) && <>
         <Input label={`${labelFor(role)} unit`} value={form.units[role]} onChange={field("units", role)} placeholder="e.g. USD or hours" maxLength={80} />
@@ -149,7 +149,7 @@ function KpiFields({ caps, columns, form, change }) {
   </>;
 }
 
-function MetricFields({ caps, columns, form, change }) {
+export function MetricFields({ caps, columns, form, change, explicitKpi = false }) {
   const count = ["count", "distinct_count"].includes(form.aggregation);
   return <>
     <div className={grid}>
@@ -167,11 +167,11 @@ function MetricFields({ caps, columns, form, change }) {
         </>}
       </>}
     </div>
-    {form.metricKind === "kpi" && <KpiFields {...{ caps, columns, form, change }} />}
+    {form.metricKind === "kpi" && <KpiFields {...{ caps, columns, form, change, explicitKpi }} />}
   </>;
 }
 
-function Filters({ caps, columns, filters, change }) {
+export function Filters({ caps, columns, filters, change }) {
   function update(index, field, value) {
     change(filters.map((filter, key) => key === index ? { ...filter, [field]: value } : filter));
   }

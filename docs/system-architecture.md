@@ -35,3 +35,11 @@ See the [approved design](../design/design-specification.md), [technology stack]
 The BI service accepts a trusted project, dataset and immutable version separately from the business objective, context, filters and metric mappings. AI Insights is the first module. Root Cause Analysis, Risk Assessment and Opportunity Discovery share the module and result contracts. The SQLite BI snapshot records the report, calculation provenance and evidence references. The underlying calculations stay in the existing analytical evidence store.
 
 Insights can run locally without a model. An optional authorized interpretation runs the existing orchestrator in evidence-only mode. The model receives scoped evidence, the objective and supplied business context. It cannot invoke tools from this mode. Only evidence-supported interpretation, hypothesis and recommendation sections are added to the deterministic report. The REST and browser integration remain separate milestones.
+
+## Diagnostic, risk and opportunity modules in M11.3–M11.5
+
+All four BI modules share the scoped executor, analytical snapshots and migration 006 repository. The shared findings contract carries optional related evidence, assessment thresholds and hypothetical scenarios. Existing AI Insights snapshots use defaults for the new fields. The optional agent receives only selected, same-version evidence and keeps the existing authorization, request budget and claim-validation boundaries. The three new modules are backend services.
+
+## BI HTTP and browser integration in M11.6–M11.7
+
+The four intelligence routes use the shared workspace selection and the versioned BI API. They preserve the existing navigation and responsive layouts. A workspace version change replaces the local form and result state and aborts browser reception for stale requests. Saved reports and supporting evidence are retrieved within their original immutable scope. BI permits one active generation per process and shares the agent admission lane during optional interpretation. BI uses synchronous REST and has no server-side cancellation endpoint. Closing or navigating away can stop browser reception while the server finishes the bounded request.

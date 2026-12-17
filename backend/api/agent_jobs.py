@@ -1,6 +1,7 @@
 """Bounded process-local progress feeds for persisted executions."""
 
 from collections import OrderedDict
+from contextlib import contextmanager
 from threading import Condition, Event, Lock, Thread
 
 from api.sse import encode_event
@@ -81,11 +82,25 @@ class AgentJobs:
     def __init__(self):
         self.lock = Lock()
         self.entries = OrderedDict()
+        self.reserved = False
 
     def active(self, conversation_id=None):
-        return any(job.snapshot()[0] == "running" and (
+        return (conversation_id is None and self.reserved) or any(job.snapshot()[0] == "running" and (
             conversation_id is None or job.scope.conversation_id == conversation_id
         ) for job in self.entries.values())
+
+    @contextmanager
+    def reserve(self):
+        with self.lock:
+            admitted = not self.active()
+            if admitted:
+                self.reserved = True
+        try:
+            yield admitted
+        finally:
+            if admitted:
+                with self.lock:
+                    self.reserved = False
 
     def start(self, job, invoke):
         # Callers hold the admission lock through scope validation and job registration.

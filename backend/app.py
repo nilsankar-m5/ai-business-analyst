@@ -12,8 +12,11 @@ from database.connection import (
 from ai.connection import ConnectionManager
 from ai.agent.orchestrator import AgentOrchestrator
 from api.agent import agent_api
+from api.agent_jobs import AgentJobs
 from api.ai import ai_api
 from api.analytics import analytics_api
+from api.business_intelligence import bi_api
+from analytics.business_intelligence import BusinessIntelligence
 from api.datasets import dataset_api
 from services.dataset_quality import DatasetQuality
 from services.dataset_storage import DatasetStorage
@@ -40,7 +43,10 @@ app.register_blueprint(dataset_api(storage, quality, LOCAL_ORIGINS))
 app.register_blueprint(analytics_api(storage, LOCAL_ORIGINS))
 manager = ConnectionManager()
 app.register_blueprint(ai_api(manager, LOCAL_ORIGINS))
-app.register_blueprint(agent_api(AgentOrchestrator(storage, manager), LOCAL_ORIGINS))
+agent = AgentOrchestrator(storage, manager)
+jobs = AgentJobs()
+app.register_blueprint(agent_api(agent, LOCAL_ORIGINS, jobs=jobs))
+app.register_blueprint(bi_api(BusinessIntelligence(storage, agent), manager, jobs, LOCAL_ORIGINS))
 
 
 @app.get("/api/v1/health")

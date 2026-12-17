@@ -83,3 +83,13 @@ Backend tests exercise lifecycle, admission, single-execution limits, publicatio
 ## Shared BI and AI Insights verification
 
 M11.1–M11.2 tests use isolated SQLite and synthetic financial and non-financial datasets. They cover result and evidence retrieval, immutable versions, cross-project isolation, checksum verification, explicit and ambiguous mappings, missing data, temporal and group values, anomalies, bounded authorized interpretation, unsupported claims and provider failure. The live Ollama result is recorded separately from successful mocked interpretation. [M11.1–M11.2 verification evidence](../codex-evidence/03-build/M11.1-M11.2-task-log.md).
+
+## M11.3–M11.5 BI verification
+
+Synthetic verification covers reconciled additive change, non-additive segment movements, unavailable comparisons, Pearson association, direction and threshold handling, and hypothetical benchmarking in both metric directions. Shared tests cover historical AI Insights snapshots, result and evidence ownership, source integrity, safe provider failure and cloud authorization. Mocked model responses verify bounded interpretation without relying on live output. [Execution evidence](../codex-evidence/03-build/M11.3-M11.5-task-log.md).
+
+## M11.6–M11.7 BI integration verification
+
+Route tests cover all four modules, versioned lookup and paging, evidence ownership, invalid and empty inputs, thresholds, both scenario directions, AI admission, explicit cloud consent, and graceful interpretation failure. Chrome verification uses a separate Flask runtime, temporary dataset storage and a synthetic import. The live Ollama experiment is recorded separately from mocked interpretation. [Execution evidence](../codex-evidence/03-build/M11.6-M11.7-task-log.md).
+
+M11.8 carried forward the 373 passing backend tests, seven SSE parser tests, frontend production build and Chrome verification of all four BI screens. Mocked interpretation passed. Live Ollama exhausted its output reservation and returned the deterministic fallback. See the [M11 completion record](../codex-evidence/03-build/M11.8-task-log.md).

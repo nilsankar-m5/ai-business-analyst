@@ -55,10 +55,10 @@ class MessagePage(Contract):
     before: int | None = Field(default=None, ge=1, strict=False)
 
 
-def agent_api(service, allowed_origins, *, token_policy=TokenPolicy(reserved_output=1024)):
+def agent_api(service, allowed_origins, *, token_policy=TokenPolicy(reserved_output=1024), jobs=None):
     api = Blueprint("agent", __name__, url_prefix="/api/v1/agent/projects/<project>/conversations")
     memory, storage = service.memory, service.memory.storage
-    jobs = AgentJobs()
+    jobs = jobs if jobs is not None else AgentJobs()
     register_errors(api, "Agent", validation_code="INVALID_AGENT_REQUEST")
 
     @api.before_request

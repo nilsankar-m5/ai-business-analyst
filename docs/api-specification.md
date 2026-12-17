@@ -172,3 +172,15 @@ The base path is `/api/v1/agent/projects/{project_id}/conversations`. JSON respo
 | POST | `/{conversation_id}/executions/{execution_id}/resume` | Admit a separately authorized execution with a fresh request UUID |
 
 Admission returns 202. Repeating an admitted UUID within its scope returns the existing execution identifier. A different active execution is rejected. Mutations require the local action header. SSE sends progress and publication availability signals, with keepalive comments. Result bodies are available through REST after persistence. The progress buffer is process-local. Persisted status and evidence are available after a process restart.
+
+## Business Intelligence API in M11.6–M11.7
+
+| Method and path | Result |
+| --- | --- |
+| GET `/api/v1/bi/capabilities` | Module inputs, validation schema, and service limits |
+| POST `/api/v1/bi/results` | Generate and persist an Insights, Root Cause, Risk or Opportunity report |
+| GET `/api/v1/bi/results` | Page saved reports for the selected module and immutable version with `limit` and `offset` |
+| GET `/api/v1/bi/results/{result_id}` | Retrieve and verify a scoped report |
+| GET `/api/v1/bi/results/{result_id}/evidence/{evidence_id}` | Retrieve bounded saved calculation evidence belonging to that report |
+
+Result routes require `project_id`, `dataset_id` and `version_id` as query parameters. Generation accepts the BI request fields and an explicit `allow_cloud` flag. The server verifies the scope, derives the provider and model from the managed connection, and enforces the local mutation header and origin checks. Missing or unavailable interpretation can fall back to persisted deterministic findings. An OpenAI request without authorization is rejected before inference. Successful generation returns 201 in the shared JSON envelope.
