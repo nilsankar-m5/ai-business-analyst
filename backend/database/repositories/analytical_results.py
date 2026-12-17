@@ -37,12 +37,13 @@ def get(connection, project_id, result_id):
     }
 
 
-def get_scoped_result(connection, project_id, dataset_id, version_id, result_id):
+def get_scoped_result(connection, project_id, dataset_id, version_id, result_id, *, standalone_only=False):
     row = connection.execute("""
         SELECT result_json, evidence_id, version_sha256, operation, formula_id, method_revision, status
         FROM analytical_results
         WHERE project_id = ? AND dataset_id = ? AND version_id = ? AND id = ?
-    """, (project_id, dataset_id, version_id, result_id)).fetchone()
+          AND (NOT ? OR json_extract(request_json, '$.origin') IS NOT 'agent_tool')
+    """, (project_id, dataset_id, version_id, result_id, standalone_only)).fetchone()
     if not row:
         return None
     result = AnalyticalResult.model_validate_json(row["result_json"])

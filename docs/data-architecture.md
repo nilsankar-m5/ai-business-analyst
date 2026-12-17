@@ -86,3 +86,11 @@ The default credential path is the ignored local `storage/credentials/openai.dpa
 The migration adds conversations, ordered messages, rolling summaries, agent executions and continuation checkpoints. Conversation ownership is bound to the project and dataset. Execution and message references also carry the immutable version. Foreign keys and the message version guard enforce these relationships. SQLite write transactions protect execution creation with the user turn, outcome persistence, and single-claim continuation lineage.
 
 Conversation deletion cascades to the private messages, summary, execution and checkpoint records. Source datasets and analytical results have independent lifecycles. Messages and checkpoints store scoped evidence references and never duplicate the saved analytical calculations.
+
+## Executive report persistence in migration 007
+
+SQLite stores typed report snapshots keyed by project, dataset and version. Composite foreign keys bind each snapshot to the owning dataset and recorded version checksum. The snapshot copies report findings and bounded evidence metadata. It retains source IDs as provenance so historical reports remain readable if an analytical source record disappears. A missing or inaccessible source at generation is marked unavailable. A deleted report does not cascade to dataset artifacts, BI results or analytical results. HTML, Markdown and JSON are rendered as in-memory attachment payloads.
+
+## Application preferences and managed storage in M12.3
+
+Migration 008 stores ordinary application preferences separately from AI preferences and credential storage. Managed storage reports the six configured data areas and excludes credential artifacts. Previewed cleanup is scoped to stale disposable scratch files and requires explicit confirmation. [Settings and privacy specification](settings-and-privacy.md).

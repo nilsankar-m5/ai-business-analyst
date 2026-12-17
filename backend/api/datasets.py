@@ -44,7 +44,7 @@ def dataset_api(storage, quality, allowed_origins):
         if request.method in {"POST", "PATCH", "PUT", "DELETE"}:
             local_action(allowed_origins)
             request.max_content_length = (
-                storage.limits.max_request_bytes if request.endpoint in {
+                storage.import_limits().max_request_bytes if request.endpoint in {
                     "dataset_api.upload_file", "dataset_api.discover_worksheets"
                 } else 128_000
             )
@@ -56,10 +56,11 @@ def dataset_api(storage, quality, allowed_origins):
     @api.errorhandler(RequestEntityTooLarge)
     def oversized(_error):
         if request.endpoint in {"dataset_api.upload_file", "dataset_api.discover_worksheets"}:
+            limits = storage.import_limits()
             return domain_error(ImportValidationError(
                 "FILE_TOO_LARGE", "The upload request exceeds the allowed size.", 413,
-                maximum_size_bytes=storage.limits.max_file_bytes, actual_size_bytes=None,
-                maximum_request_bytes=storage.limits.max_request_bytes,
+                maximum_size_bytes=limits.max_file_bytes, actual_size_bytes=None,
+                maximum_request_bytes=limits.max_request_bytes,
             ))
         return domain_error(ImportValidationError("REQUEST_TOO_LARGE", "The request exceeds the allowed size.", 413))
 
@@ -95,10 +96,11 @@ def dataset_api(storage, quality, allowed_origins):
 
     @api.get("/datasets/import/options")
     def import_options():
+        limits = storage.import_limits()
         return _ok({
             "formats": ["csv", "xlsx"], "encodings": ["utf-8", "utf-8-sig", "utf-16", "cp1252", "latin-1"],
-            "delimiters": [",", ";", "\t", "|"], "max_file_bytes": storage.limits.max_file_bytes,
-            "max_request_bytes": storage.limits.max_request_bytes,
+            "delimiters": [",", ";", "\t", "|"], "max_file_bytes": limits.max_file_bytes,
+            "max_request_bytes": limits.max_request_bytes,
         })
 
     def file_part():

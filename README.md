@@ -20,7 +20,9 @@ The AI Connection panel and Settings configure Ollama or OpenAI, select a compat
 
 AI Consultant runs scoped analytical tools, persists local conversations, streams execution progress, and presents validated findings with supporting evidence. See the [M10 verification and completion evidence](codex-evidence/03-build/M10.9-task-log.md).
 
-AI Insights summarizes observed performance and data quality. Root Cause Analysis examines changes, related segments and associations that warrant investigation. Risk Assessment applies explicit thresholds to observed signals. Opportunity Discovery compares groups and can illustrate hypothetical gap closure. Each module saves evidence-backed findings for the selected dataset version. Deterministic BI works offline, and optional AI interpretation requires a managed connection. Executive Reports remains a preview. See the [M11 verification evidence](codex-evidence/03-build/M11.8-task-log.md).
+AI Insights summarizes observed performance and data quality. Root Cause Analysis examines changes, related segments and associations that warrant investigation. Risk Assessment applies explicit thresholds to observed signals. Opportunity Discovery compares groups and can illustrate hypothetical gap closure. Each module saves evidence-backed findings for the selected dataset version. Deterministic BI works offline, and optional AI interpretation requires a managed connection. See the [M11 verification evidence](codex-evidence/03-build/M11.8-task-log.md).
+
+Reports assembles immutable executive snapshots from saved analytical and BI results for a selected dataset version. It supports evidence inspection, HTML, Markdown and JSON downloads, and browser printing. Settings manages persistent report and upload preferences, local storage inventory, and confirmed disposable-cache cleanup. [Executive report documentation](docs/executive-reports.md) · [Settings and privacy documentation](docs/settings-and-privacy.md) · [M12 verification and handover](codex-evidence/03-build/M12.6-task-log.md)
 
 ## Planned capabilities
 

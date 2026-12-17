@@ -80,3 +80,9 @@ Published prose is generated from checked metrics and closed templates. Interpre
 ## Agent API publication and cancellation
 
 The API enforces local origin checks and the existing mutation header. Clients supply a scope selection and request UUID. The server resolves ownership, verifies the immutable dataset version, selects the current managed provider and requires consent for each cloud request. Validation findings and evidence are retrieved through the persisted execution. Evidence requests must match a metric key in that execution's published report and recheck the protected dataset artifact. The stream publishes progress only. Browser disconnection ends reception; cooperative Stop requests halt local execution at a safe boundary. Active conversations cannot be deleted until their execution has stopped.
+
+## M12.3 settings and cleanup boundaries
+
+Application preference updates accept only declared fields and carry no credentials or cloud authorization state. Cleanup uses a one-use, expiring preview tied to file identity. Directory traversal rejects symbolic links, junctions and reparse points. Cleanup accepts no paths and leaves protected originals, databases, reports, analytical results and conversation records intact. [Settings and privacy specification](settings-and-privacy.md).
+
+Report downloads and evidence reads use the same project, dataset and immutable version scope as the saved report. Confirmed report deletion targets that snapshot only. The standalone HTML print document escapes report content and uses a restrictive content security policy. Objective omission applies to the dedicated export field, so report authors should keep secrets out of all report prose.

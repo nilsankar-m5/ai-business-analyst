@@ -43,3 +43,15 @@ All four BI modules share the scoped executor, analytical snapshots and migratio
 ## BI HTTP and browser integration in M11.6–M11.7
 
 The four intelligence routes use the shared workspace selection and the versioned BI API. They preserve the existing navigation and responsive layouts. A workspace version change replaces the local form and result state and aborts browser reception for stale requests. Saved reports and supporting evidence are retrieved within their original immutable scope. BI permits one active generation per process and shares the agent admission lane during optional interpretation. BI uses synchronous REST and has no server-side cancellation endpoint. Closing or navigating away can stop browser reception while the server finishes the bounded request.
+
+## Executive reports in M12.1–M12.2
+
+The backend report service assembles selected saved analytical and BI findings under one immutable dataset version. Report creation does not run calculations or inference. A report can include a saved, validated AI interpretation when explicitly selected. Export and retrieval use the captured report snapshot. Scoped delivery routes and the Reports screen remain later integration work.
+
+## Settings backend in M12.3
+
+The typed settings service supplies export defaults and an optional lower limit for new uploads. It shares SQLite with the application and keeps configuration separate from the managed AI connection. The storage service inventories managed artifacts and performs confirmed cleanup of identified disposable files. Privacy and About data are backend service contracts for future frontend integration.
+
+## Executive Reports and Settings integration in M12.4–M12.5
+
+Reports and Settings use local versioned REST endpoints and the shared application shell. Report access is pinned to project, dataset and immutable version, including evidence and downloads. HTML export provides the standalone browser print document. Application preferences govern downloads and new imports. Chromium PDF output and print-button invocation were verified. The native print dialog awaits manual review. Local storage inventory and confirmed disposable-cache cleanup remain separate from managed AI credentials. [API endpoints](api-specification.md#executive-reports-and-settings)

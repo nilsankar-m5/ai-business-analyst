@@ -184,3 +184,25 @@ Admission returns 202. Repeating an admitted UUID within its scope returns the e
 | GET `/api/v1/bi/results/{result_id}/evidence/{evidence_id}` | Retrieve bounded saved calculation evidence belonging to that report |
 
 Result routes require `project_id`, `dataset_id` and `version_id` as query parameters. Generation accepts the BI request fields and an explicit `allow_cloud` flag. The server verifies the scope, derives the provider and model from the managed connection, and enforces the local mutation header and origin checks. Missing or unavailable interpretation can fall back to persisted deterministic findings. An OpenAI request without authorization is rejected before inference. Successful generation returns 201 in the shared JSON envelope.
+
+## Executive Reports and Settings
+
+Paths are relative to /api/v1. Reports require project_id, dataset_id and version_id on all scoped requests, including downloads. Mutations use JSON and the existing X-Local-Action header and local origin policy. JSON responses use the shared envelope. Successful exports return an attachment with a UUID-based filename and the requested media type. The browser prints the standalone HTML export using its own print workflow. Responses use no-store.
+
+| Method and path | Behavior |
+| --- | --- |
+| GET /reports/capabilities | List allowed report section identifiers and labels. |
+| POST /reports | Assemble a snapshot from title, objective, optional period, sources, sections and optional inclusion of previously validated interpretation. |
+| GET /reports | List the selected version's saved reports. Accepts limit (1 to 50) and offset. |
+| GET /reports/{report_id} | Retrieve an immutable snapshot. |
+| GET /reports/{report_id}/evidence/{evidence_id} | Return only evidence captured in the scoped report. |
+| DELETE /reports/{report_id} | Delete the scoped report after explicit JSON confirmation. |
+| GET /reports/{report_id}/export | Return HTML, Markdown or JSON via format, defaulting to the saved preference when omitted. |
+| GET and PATCH /settings/preferences | Read or update supported preferences and return the deployment upload ceiling. |
+| GET /settings/storage | Return managed area counts, sizes and disk capacity where available. |
+| POST /settings/storage/cache/preview | Accept an empty JSON object and issue a time-limited confirmation ID. |
+| POST /settings/storage/cache/cleanup | Use the preview confirmation_id and confirmed true to remove still-eligible cache files. |
+| GET /settings/privacy | Return local retention, deletion, credential protection and external AI policy. |
+| GET /settings/about | Return application identity, version and non-sensitive runtime information. |
+
+Missing scoped records return 404. Reports reuse the existing saved analytics and BI result lists. Settings uses the existing AI configuration endpoints. [Reporting](executive-reports.md) · [Settings and privacy](settings-and-privacy.md)

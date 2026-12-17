@@ -352,3 +352,17 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Limitations:** Live Ollama interpretation reached its output limit. Deterministic findings were preserved. BI execution remains synchronous.
 - **Git execution:** Manually committed by the Engineer following Codex index-lock permission failure.
 - **Evidence:** [M11.8 completion record](03-build/M11.8-task-log.md).
+
+## M12 — Executive Reports and Settings
+
+- **Objective:** Deliver local executive reporting, persistent application preferences, and managed storage and privacy controls.
+- **Proposed commit message:** `feat: implement executive reports and application settings`
+- **Commit hash:** Pending Engineer checkpoint.
+- **Commit timestamp:** Pending Engineer checkpoint.
+- **Final change statistics:** Pending Engineer checkpoint.
+- **Remote publishing status:** Pending Engineer push and synchronization.
+- **Implementation and Engineer review:** M12.1–M12.5 implemented by Codex and approved by the Engineer. M12.6 documentation and evidence prepared for Engineer review and manual publishing.
+- **Deliverables:** SQLite migrations 007 and 008, versioned REST APIs and integrated Reports and Settings screens. Report snapshots bind saved analytical and BI findings and evidence to a project, dataset and immutable version. The UI supports saved report management, evidence inspection, confirmed deletion, HTML, Markdown and JSON downloads, and browser printing. Settings persists report and upload preferences, inventories managed storage, and requires explicit confirmation for disposable-cache cleanup. Managed AI credentials remain separate.
+- **Verification:** 392 backend tests passed. One filesystem-link case skipped in the restricted suite passed separately on Windows. Seven frontend SSE parser tests, Chrome functional verification, production build, ESLint, dependency and whitespace checks passed. Synthetic original dataset SHA-256 and protected cache bytes were preserved. Chromium generated a PDF and the print-button invocation was verified.
+- **Limitations:** The native browser print dialog awaits manual review. Google Drive, Google OAuth and storage relocation remain deferred.
+- **Evidence:** [Report backend](03-build/M12.1-M12.2-task-log.md) · [Settings backend](03-build/M12.3-task-log.md) · [API and browser integration](03-build/M12.4-M12.5-task-log.md) · [M12.6 handover](03-build/M12.6-task-log.md)

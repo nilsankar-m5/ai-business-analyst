@@ -21,6 +21,7 @@
 
 ## Git and competition evidence
 
-- Use the existing Git repository. Leave global Git configuration, GitHub authentication and ownership intact. Commit and push only when explicitly authorized.
+- Use the existing Git repository. For M12.6 and the remaining milestones, Codex handles implementation, verification, documentation and evidence preparation, including the central Git history entry and milestone task log.
+- The Engineer performs Git staging, commits, pushes and remote synchronization. Codex must not stage, commit or push, or modify Git credentials, Git configuration or repository permissions.
 - Build meaningful commit history and retain evidence for every lifecycle stage. Record actual objectives, prompts, verifiable model and reasoning settings, capabilities used, decisions, outcomes, review findings, checks, commit references and relevant screenshots. Mark missing evidence explicitly and never fabricate it.
 - Maintain the public repository deliverables as the project progresses: source code, AGENTS.md, tests, Codex Evidence Pack and a runnable release or live application.

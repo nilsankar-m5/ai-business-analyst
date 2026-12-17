@@ -93,3 +93,15 @@ Synthetic verification covers reconciled additive change, non-additive segment m
 Route tests cover all four modules, versioned lookup and paging, evidence ownership, invalid and empty inputs, thresholds, both scenario directions, AI admission, explicit cloud consent, and graceful interpretation failure. Chrome verification uses a separate Flask runtime, temporary dataset storage and a synthetic import. The live Ollama experiment is recorded separately from mocked interpretation. [Execution evidence](../codex-evidence/03-build/M11.6-M11.7-task-log.md).
 
 M11.8 carried forward the 373 passing backend tests, seven SSE parser tests, frontend production build and Chrome verification of all four BI screens. Mocked interpretation passed. Live Ollama exhausted its output reservation and returned the deterministic fallback. See the [M11 completion record](../codex-evidence/03-build/M11.8-task-log.md).
+
+## M12.1–M12.2 report verification
+
+Synthetic tests cover selection and consolidation, value and evidence consistency, missing inputs, semantic deduplication, incompatible scopes and periods, archive reopening, scoped deletion, opt-in validated interpretation and escaped exports. The source dataset checksum remains protected. HTML print styles are covered through backend output checks. Browser print and PDF rendering belong to the frontend integration. [Execution evidence](../codex-evidence/03-build/M12.1-M12.2-task-log.md).
+
+## M12.3 settings and storage verification
+
+Synthetic fixtures verify preference defaults, rollback-safe updates, database reopening, export formatting and privacy, upload enforcement, storage accounting, stale-cache confirmation, traversal and link defenses, source integrity and managed credential compatibility. [Execution evidence](../codex-evidence/03-build/M12.3-task-log.md).
+
+## Executive Reports and Settings integration
+
+REST contract tests use synthetic data and temporary storage. They cover scoped report and evidence access, immutable snapshots, downloads, confirmed deletion, persisted preferences, upload enforcement, and confirmed cache cleanup. Service regression tests cover redirected filesystem entries, credential separation and source integrity. Chrome verification uses isolated local services and a synthetic workspace. The M12 run exercised report creation, evidence inspection, saved report reopening, attachment downloads, print-button invocation, preference refresh and managed cleanup. Chromium produced a PDF from the standalone document. The native print dialog awaits manual review. [M12.6 verification summary](../codex-evidence/03-build/M12.6-task-log.md).

@@ -6,7 +6,7 @@ export class ApiError extends Error {
   }
 }
 
-export async function workspaceRequest(path, { method = "GET", body, signal } = {}) {
+export async function workspaceRequest(path, { method = "GET", body, signal, file = false } = {}) {
   const base = process.env.NEXT_PUBLIC_API_BASE_URL?.trim()?.replace(/\/+$/, "");
   if (!base) throw new ApiError("Configure the local API address.", "API_UNCONFIGURED");
   const upload = body instanceof FormData;
@@ -22,6 +22,10 @@ export async function workspaceRequest(path, { method = "GET", body, signal } = 
   } catch (error) {
     if (signal?.aborted) throw error;
     throw new ApiError("The local backend could not be reached.", "API_UNREACHABLE");
+  }
+  if (file && response.ok) {
+    const disposition = response.headers.get("Content-Disposition");
+    return { blob: await response.blob(), filename: disposition?.match(/filename="?([\w.-]+)"?$/)?.[1] ?? "executive-report" };
   }
   const payload = await response.json().catch(() => null);
   if (!response.ok || !payload?.success) {

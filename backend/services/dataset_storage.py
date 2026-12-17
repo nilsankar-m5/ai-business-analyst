@@ -48,10 +48,14 @@ def _check_content(stream, checksum):
 
 
 class DatasetStorage:
-    def __init__(self, *, connect=get_connection, root=None, limits=None):
+    def __init__(self, *, connect=get_connection, root=None, limits=None, settings=None):
         self.connect = connect
         self.root = (Path(root) if root is not None else config.ORIGINAL_DATA_DIR.parent).resolve()
         self.limits = limits or ImportLimits()
+        self.settings = settings
+
+    def import_limits(self):
+        return self.settings.import_limits(self.limits) if self.settings is not None else self.limits
 
     def _artifact(self, area, key):
         parts = key.split("/")
@@ -100,11 +104,12 @@ class DatasetStorage:
         identifier = uuid4().hex
         target = self._artifact("original", f"{identifier}/source.xlsx")
         stage = self._stage(target)
+        limits = self.import_limits()
         with closing(self.connect()) as db, write_transaction(db):
             stage.parent.mkdir(parents=True)
             try:
-                copy_source(stream, stage, self.limits, known_size)
-                return worksheet_names(stage, self.limits)
+                copy_source(stream, stage, limits, known_size)
+                return worksheet_names(stage, limits)
             finally:
                 self._cleanup(stage)
 
@@ -117,14 +122,15 @@ class DatasetStorage:
         stage = self._stage(target)
         published = None
         owns_directory = False
+        limits = self.import_limits()
         try:
             with closing(self.connect()) as db, write_transaction(db):
                 if projects.get(db, project_id) is None:
                     raise _not_found("Project")
                 stage.parent.mkdir(parents=True)
                 owns_directory = True
-                checksum, size = copy_source(stream, stage, self.limits, known_size)
-                frame, resolved = parse_source(stage, kind, self.limits, options)
+                checksum, size = copy_source(stream, stage, limits, known_size)
+                frame, resolved = parse_source(stage, kind, limits, options)
                 encoded = json.dumps(resolved, sort_keys=True)
                 matches = []
                 for row in datasets.matching_sources(db, project_id, checksum):
