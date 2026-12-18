@@ -422,3 +422,18 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Verification:** The exact v1.0.0 candidate has 158 files and SHA-256 `55c11eea7f959d49a27b5e42149bb8ecb5ec864de8dedae1303c3602a4a3949c`. The actual ZIP passed setup, production startup, browser and no-AI core workflows, reporting and export, ordinary restart persistence, and all three Housekeeping operations in a fresh directory on the existing Windows host. Earlier focused Windows safety regression recorded 68 passes.
 - **Open acceptance:** Engineer manual testing, clean-machine Windows testing, stable release approval, native print-dialog acceptance and competition submission. Independent verification of the complete competition licensing terms remains unavailable.
 - **Evidence:** [M15.1–M15.2 architecture and scripts](06-document/M15.1-M15.2-task-log.md) · [M15.3–M15.4 guides, licensing and About](06-document/M15.3-M15.4-task-log.md) · [M15.4.1 Housekeeping](06-document/M15.4.1-task-log.md) · [M15.5 verification](06-document/M15.5-task-log.md) · [M15.6 handover](06-document/M15.6-task-log.md)
+
+## M16 — Engineering Automation, Final Verification and Stable Release Preparation
+
+- **Proposed commit message:** `feat: finalize engineering automation and stable release preparation`
+- **Commit hash:** Pending Engineer action.
+- **Author:** Pending actual commit.
+- **Branch:** `main` at handover.
+- **Commit timestamp:** Pending Engineer action.
+- **Final change statistics:** Pending Engineer action.
+- **Git checkpoint:** Engineer staging, staged validation and commit pending under the AGENTS.md publishing policy.
+- **Remote publishing status:** Pending Engineer push and synchronization.
+- **Verification:** Engineer-approved CONDITIONAL PASS. 418 automated tests passed with zero failures and zero skips. ESLint, production build, dependency consistency, all twelve routes, extracted ZIP verification and all three Housekeeping operations passed. The 158-file archive matched source and recorded SHA-256.
+- **Deliverables:** Local engineering and packaging automation, Windows CI workflow, eight-stage evidence index, submission materials, stable release notes and distribution checksum.
+- **Open items:** GitHub-hosted CI execution, independent clean-machine Windows and native print-dialog verification, live paid OpenAI inference, stable publication and competition submission.
+- **Evidence:** [M16.1–M16.2 automation](08-automate/M16.1-M16.2-task-log.md) · [M16.3 verification](04-test/M16.3-task-log.md) · [M16.4–M16.5 handover](07-ship/M16.4-M16.5-task-log.md)

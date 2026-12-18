@@ -26,3 +26,20 @@ The Engineer approved the proprietary license. The exact archive review found no
 - Final stable release approval and competition submission.
 
 The packaged README and other payload files were kept intact so the verified candidate can be handed over as-is. Repository-only handover updates do not require regeneration. [Consolidated evidence](../codex-evidence/06-document/M15.6-task-log.md)
+
+## Prepared GitHub release
+
+| Field | Value |
+| --- | --- |
+| Tag | `v1.0.0` |
+| Title | AI Business Analyst v1.0.0 |
+| Release type | Stable, pending publication |
+| Platform | Windows 11 x64 |
+| Developer | Nilsankar's Lab |
+| Copyright holder | H Nilsankar Singha |
+| Website | [Nilsankar's Lab](https://nilsankar.vercel.app/) |
+| Assets | `dist/AI-Business-Analyst-v1.0.0.zip` and `dist/SHA256SUMS.txt`, both ignored |
+| Release body | [Prepared release notes](release-notes-v1.0.0.md) |
+| Planned URL | [GitHub v1.0.0 release](https://github.com/nilsankar-m5/ai-business-analyst/releases/tag/v1.0.0) (pending publication) |
+
+The Engineer approved M16.3's CONDITIONAL PASS. The package and all 158 source payload files are unchanged. The packaged README.md, README.txt and CHANGELOG.md remain the verified M15 snapshot. Their planning-era status wording is superseded by the release notes and this handover. [Final verification](final-verification-report.md) · [Competition submission materials](competition-submission.md)

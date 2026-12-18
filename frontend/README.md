@@ -21,3 +21,7 @@ The M13 production smoke test covered initialization, health connectivity, navig
 With frontend dependencies and loopback configuration in place, run `npm run build` and `npm run start` from `frontend`. Start the production API from `backend` with `.venv/Scripts/python.exe production.py`. The separate development commands remain `npm run dev` and `.venv/Scripts/python.exe app.py`. [Root setup instructions](../README.md#development-setup)
 
 Next.js embeds the authoritative [root VERSION file](../VERSION) at build time. The footer and Settings About display it even while the backend is unavailable. When the version changes, rebuild the frontend and restart Flask to refresh health and About API responses. The planned v1.0.0 remains pending M15 acceptance. [M14 handover](../codex-evidence/05-review/M14.5-task-log.md)
+
+## Engineering checks
+
+Run the shared [engineering automation commands](../docs/engineering-automation.md) for local lint, SSE tests and production build. The [Codex Evidence Pack](../codex-evidence/README.md) links the development and release verification records.
