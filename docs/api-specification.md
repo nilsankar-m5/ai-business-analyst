@@ -203,7 +203,10 @@ Paths are relative to /api/v1. Reports require project_id, dataset_id and versio
 | GET and PATCH /settings/preferences | Read or update supported preferences and return the deployment upload ceiling. |
 | GET /settings/storage | Return managed area counts, sizes and disk capacity where available. |
 | POST /settings/storage/cache/preview | Accept an empty JSON object and issue a time-limited confirmation ID. |
-| POST /settings/storage/cache/cleanup | Use the preview confirmation_id and confirmed true to remove still-eligible cache files. |
+| POST /settings/storage/cache/cleanup | Use the preview confirmation_id and confirmed true to remove still-eligible cache files. Settings → Housekeeping uses these existing endpoints. |
+| GET /settings/reset | Return pending operation, busy state and the completed reset revision. |
+| POST /settings/reset/preview | Accept `operation` (`workspace` or `factory`) and return scope and a one-time confirmation ID valid for 120 seconds. |
+| POST /settings/reset/execute | Require the matching operation, confirmation ID and exact `phrase: "RESET"`. Reject active work with 409, unsafe scope or invalid confirmation with 422, and incomplete deletion with 503. |
 | GET /settings/privacy | Return local retention, deletion, credential protection and external AI policy. |
 | GET /settings/about | Return application identity, version and non-sensitive runtime information. |
 

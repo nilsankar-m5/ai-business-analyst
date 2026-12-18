@@ -152,6 +152,13 @@ class ConnectionManager:
             self._credential_changed()
             return status
 
+    def reset_configuration(self):
+        with self._lock:
+            self._credentials.forget_after_reset()
+            self.configure(ConnectionSettings())
+            self._requirements = Requirements()
+            self._override = None
+
     def disconnect(self):
         with self._lock:
             self._wants_connection = False

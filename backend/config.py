@@ -1,8 +1,10 @@
+import json
 from pathlib import Path
 
 # Project root directory
 BASE_DIR = Path(__file__).resolve().parent.parent
 APP_VERSION = (BASE_DIR / "VERSION").read_text(encoding="utf-8").strip()
+APP_IDENTITY = json.loads((BASE_DIR / "APPLICATION.json").read_text(encoding="utf-8"))
 
 # Runtime storage directories
 STORAGE_DIR = BASE_DIR / "storage"

@@ -112,4 +112,8 @@ def test_settings_rest_persistence_and_cache_boundary(workspace, tmp_path):
     assert deleted.json["data"]["deleted_files"] == 1 and not scratch.exists()
     assert protected.read_bytes() == b"protected"
     assert client.get(base + "/privacy").json["data"]["google_oauth"] == "deferred"
-    assert client.get(base + "/about").json["data"]["brand"] == "Nilsankar's Lab"
+    from config import APP_IDENTITY, APP_VERSION
+
+    about = client.get(base + "/about").json["data"]
+    assert {key: about[key] for key in APP_IDENTITY} == APP_IDENTITY
+    assert about["version"] == APP_VERSION

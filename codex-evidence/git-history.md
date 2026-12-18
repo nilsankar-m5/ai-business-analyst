@@ -405,3 +405,20 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Verification:** 396 backend passes, one restricted filesystem-link case passed separately on Windows, and seven frontend SSE passes. ESLint, dependency checks, whitespace, fresh production build, production Chrome and Waitress health, CORS, REST, SSE and cooperative cancellation passed.
 - **Open items:** Clean-machine Windows release acceptance, component inventory and redistribution notices remain in M15. Native browser print-dialog acceptance remains with the Engineer. [Consolidated limitations](05-review/M14.5-task-log.md#remaining-acceptance-and-limitations)
 - **Deliverables:** Engineering findings, roadmap, verification strategy, architecture and deployment guidance, READMEs, changelog, and review evidence. [M14.5 handover](05-review/M14.5-task-log.md)
+
+## M15 — Release Documentation and Windows Release Candidate
+
+- **Objective:** Deliver a local-first Windows release candidate, user and licensing documentation, verified lifecycle and Housekeeping workflows, and evidence for Engineer handover.
+- **Proposed commit message:** `feat: prepare Windows release candidate and user documentation`
+- **Commit hash:** Pending Engineer action.
+- **Author:** Pending actual commit.
+- **Branch:** `main` at handover.
+- **Commit timestamp:** Pending Engineer action.
+- **Final change statistics:** Pending Engineer action.
+- **Git checkpoint:** Engineer staging, staged validation and commit pending under the AGENTS.md publishing policy.
+- **Remote publishing status:** Pending Engineer action.
+- **Engineer approval:** M15.4.1 and M15.5 preparation and reported functional verification approved. M15.6 documentation and stable release acceptance await Engineer review.
+- **Deliverables:** Windows lifecycle scripts and source ZIP architecture, sample and user documentation, approved proprietary license and third-party notices, shared About, and confirmed Clear Cache, Workspace Reset and Factory Reset with protected paths and interruption recovery.
+- **Verification:** The exact v1.0.0 candidate has 158 files and SHA-256 `55c11eea7f959d49a27b5e42149bb8ecb5ec864de8dedae1303c3602a4a3949c`. The actual ZIP passed setup, production startup, browser and no-AI core workflows, reporting and export, ordinary restart persistence, and all three Housekeeping operations in a fresh directory on the existing Windows host. Earlier focused Windows safety regression recorded 68 passes.
+- **Open acceptance:** Engineer manual testing, clean-machine Windows testing, stable release approval, native print-dialog acceptance and competition submission. Independent verification of the complete competition licensing terms remains unavailable.
+- **Evidence:** [M15.1–M15.2 architecture and scripts](06-document/M15.1-M15.2-task-log.md) · [M15.3–M15.4 guides, licensing and About](06-document/M15.3-M15.4-task-log.md) · [M15.4.1 Housekeeping](06-document/M15.4.1-task-log.md) · [M15.5 verification](06-document/M15.5-task-log.md) · [M15.6 handover](06-document/M15.6-task-log.md)

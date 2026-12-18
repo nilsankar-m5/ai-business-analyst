@@ -1,0 +1,7 @@
+date,region,product,units,revenue,cost
+2026-01-03,North,Notebook,2,20,12
+2026-01-14,South,Pen Set,4,40,24
+2026-02-05,North,Notebook,6,60,36
+2026-02-19,South,Pen Set,8,80,48
+2026-03-04,North,Notebook,10,100,60
+2026-03-18,South,Pen Set,12,120,72

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useShellControls } from "@/components/shell-controls";
 import { AiConfiguration } from "@/components/ai-connection";
 import { Button, ErrorState, InputField, PageHeading } from "@/components/ui";
@@ -9,8 +9,10 @@ import { Detail, Panel, PreviewTable } from "@/components/preview/primitives";
 import { ResourceState } from "@/components/datasets/workspace-controls";
 import { useResource, useWorkspaceAction } from "@/hooks/use-workspace-request";
 import { workspaceRequest } from "@/lib/api/workspace";
+import { AboutDetails } from "@/components/about";
+import ResetControls from "@/components/reset-controls";
 
-const categories = ["General", "AI Configuration", "Local Storage", "Cloud Connections", "Privacy and Security", "About"];
+const categories = ["General", "AI Configuration", "Local Storage", "Housekeeping", "Cloud Connections", "Privacy and Security", "About"];
 const storageAreas = {
   originals: "Original datasets", processed: "Processed dataset versions", database: "SQLite database",
   reports: "Report files", cache: "Cache", logs: "Application logs",
@@ -87,6 +89,39 @@ function General({ shell }) {
 
 function LocalStorage() {
   const resource = useResource("/settings/storage");
+  return <Panel title="Local Storage">
+    <ResourceState resource={resource} />
+    {resource.data && <div className="space-y-3">
+      <p className="break-all text-sm">Managed storage · {resource.data.location}</p>
+      <p className="text-sm">Total managed usage · {bytes(resource.data.total_managed_bytes)}</p>
+      <p className="text-sm">Disk free · {bytes(resource.data.disk_free_bytes)} / {bytes(resource.data.disk_capacity_bytes)}</p>
+      <PreviewTable caption="Managed storage use" columns={["Area", "Files", "Size", "Status"]}
+        rows={Object.entries(resource.data.areas).map(([name, area]) => [storageAreas[name], area.files, bytes(area.bytes),
+          area.skipped ? `${area.status} (${area.skipped} skipped)` : area.status])} />
+      <p className="text-xs text-muted">Saved report snapshots contribute to SQLite usage. Storage relocation is deferred.</p>
+    </div>}
+  </Panel>;
+}
+
+function CacheConfirmation({ plan, onConfirm, onCancel }) {
+  const dialog = useRef(null);
+  useEffect(() => {
+    if (!dialog.current.open) dialog.current.showModal();
+  }, []);
+
+  return <dialog ref={dialog} aria-labelledby="cache-confirmation-title" onClose={onCancel}
+    className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(calc(100vw-2rem),30rem)] space-y-3 overflow-y-auto rounded-xl border border-outline bg-panel p-5 text-foreground backdrop:bg-background/70">
+    <h2 id="cache-confirmation-title" className="text-lg font-semibold">Confirm Clear Cache</h2>
+    <p>{plan.files} eligible temporary files totaling {bytes(plan.bytes)}.</p>
+    <p className="text-sm text-muted">File deletion is irreversible through the application. Export or back up important data before continuing. This preview expires in {plan.expires_in_seconds} seconds.</p>
+    <div className="flex gap-2">
+      <Button autoFocus onClick={() => dialog.current.close()}>Cancel</Button>
+      <Button onClick={() => { dialog.current.close(); onConfirm(); }}>Confirm cache cleanup</Button>
+    </div>
+  </dialog>;
+}
+
+function Housekeeping() {
   const action = useWorkspaceAction();
   const [plan, setPlan] = useState(null);
   const [message, setMessage] = useState("");
@@ -109,31 +144,17 @@ function LocalStorage() {
       });
       if (signal.aborted) return;
       setMessage(`Removed ${result.deleted_files} cache files (${bytes(result.deleted_bytes)}). Skipped ${result.skipped_files}.`);
-      resource.reload();
     });
   }
 
-  return <Panel title="Local Storage">
-    <ResourceState resource={resource} />
-    {resource.data && <div className="space-y-3">
-      <p className="break-all text-sm">Managed storage · {resource.data.location}</p>
-      <p className="text-sm">Total managed usage · {bytes(resource.data.total_managed_bytes)}</p>
-      <p className="text-sm">Disk free · {bytes(resource.data.disk_free_bytes)} / {bytes(resource.data.disk_capacity_bytes)}</p>
-      <PreviewTable caption="Managed storage use" columns={["Area", "Files", "Size", "Status"]}
-        rows={Object.entries(resource.data.areas).map(([name, area]) => [storageAreas[name], area.files, bytes(area.bytes),
-          area.skipped ? `${area.status} (${area.skipped} skipped)` : area.status])} />
-      <p className="text-xs text-muted">Saved report snapshots contribute to SQLite usage. Storage relocation is deferred.</p>
-    </div>}
-    <div className="mt-4 space-y-3 border-t border-outline pt-4">
-      <Button disabled={action.busy} onClick={preview}>Preview cache cleanup</Button>
-      {plan && <div className="space-y-2 text-sm">
-        <p>{plan.files} eligible files · {bytes(plan.bytes)}. Preview expires in {plan.expires_in_seconds} seconds.</p>
-        {plan.files > 0 && <div className="flex gap-2">
-          <Button disabled={action.busy} onClick={cleanup}>Confirm cache cleanup</Button>
-          <Button disabled={action.busy} onClick={() => setPlan(null)}>Cancel</Button>
-        </div>}
-      </div>}
+  return <Panel title="Housekeeping">
+    <div className="space-y-4">
+      <Detail title="Clear Cache">Removes eligible disposable temporary files. Keeps projects, datasets, results, evidence, conversations, reports, preferences and AI configuration and credentials.</Detail>
+      <Button aria-disabled={action.busy} onClick={() => { if (!action.busy) preview(); }}>Preview cache cleanup</Button>
+      {plan?.files === 0 && <p role="status" className="text-sm text-muted">No disposable files are eligible for cleanup.</p>}
+      {plan?.files > 0 && <CacheConfirmation plan={plan} onConfirm={cleanup} onCancel={() => setPlan(null)} />}
       <ActionMessage action={action} message={message} />
+      <ResetControls />
     </div>
   </Panel>;
 }
@@ -142,12 +163,10 @@ function Information({ about = false }) {
   const resource = useResource(about ? "/settings/about" : "/settings/privacy");
   const data = resource.data;
   return <Panel title={about ? "About" : "Privacy and Security"}>
-    {about && <p className="mb-2 text-sm text-muted">Version v{process.env.NEXT_PUBLIC_APP_VERSION}</p>}
+    {about && <AboutDetails />}
     <ResourceState resource={resource} />
     {data && (about ? <div className="space-y-3">
-      <Detail title={data.name}>{data.platform} · Python {data.python} · SQLite {data.sqlite}</Detail>
-      <Detail title={data.brand}>{data.tagline}</Detail>
-      <a className="text-sm text-link underline" href={data.website} target="_blank" rel="noopener noreferrer">{data.brand}</a>
+      <Detail title="Local runtime">{data.platform} · Python {data.python} · SQLite {data.sqlite}</Detail>
     </div> : <div className="space-y-3">
       {Object.entries(privacyTopics).map(([key, title]) => <Detail key={key} title={title}>{data[key]}</Detail>)}
     </div>)}
@@ -176,6 +195,7 @@ export default function Settings() {
             <div className="mt-4 flex justify-end"><Button onClick={shell.openConnection}>Open AI Connection panel</Button></div>
           </Panel>}
           {category === "Local Storage" && <LocalStorage />}
+          {category === "Housekeeping" && <Housekeeping />}
           {category === "Cloud Connections" && <Panel title="Cloud Connections">
             <Detail title="Google Drive and Google OAuth">Deferred. Workspace files and saved results are managed locally.</Detail>
           </Panel>}

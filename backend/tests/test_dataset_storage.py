@@ -64,9 +64,9 @@ def test_initial_and_repeated_migrations_preserve_records(store, project):
                          "dataset_versions", "dataset_columns", "analytical_results", "ai_connection_preferences",
                          "conversations", "conversation_messages", "conversation_summaries", "agent_executions",
                          "continuation_checkpoints", "business_intelligence_results", "executive_reports",
-                         "application_preferences"}
+                         "application_preferences", "pending_application_reset", "application_reset_revision"}
         assert database.execute("SELECT version FROM schema_migrations").fetchall()[0][0] == 1
-        assert [row[0] for row in database.execute("SELECT version FROM schema_migrations ORDER BY version")] == [1, 2, 3, 4, 5, 6, 7, 8]
+        assert [row[0] for row in database.execute("SELECT version FROM schema_migrations ORDER BY version")] == [1, 2, 3, 4, 5, 6, 7, 8, 9]
         assert projects.get(database, project)["name"] == "Test workspace"
         assert database.execute("PRAGMA foreign_keys").fetchone()[0] == 1
         assert database.execute("PRAGMA journal_mode").fetchone()[0] == "wal"

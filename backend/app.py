@@ -3,7 +3,8 @@ import sqlite3
 
 from flask import Flask, jsonify
 from flask_cors import CORS
-from config import APP_VERSION
+from config import APP_IDENTITY, APP_VERSION
+from database import connection
 
 from database.connection import (
     get_connection,
@@ -20,11 +21,12 @@ from api.business_intelligence import bi_api
 from analytics.business_intelligence import BusinessIntelligence
 from api.datasets import dataset_api
 from api.report_settings import reports_api, settings_api
+from services.application_reset import ApplicationReset, own_storage, protect_requests
 from services.application_settings import ApplicationSettings
 from services.dataset_quality import DatasetQuality
 from services.dataset_storage import DatasetStorage
 from services.executive_reports import ExecutiveReports
-from services.import_validation import ImportLimits
+from services.import_validation import ImportLimits, ImportValidationError
 from services.managed_storage import ManagedStorage
 
 app = Flask(__name__)
@@ -42,6 +44,10 @@ CORS(
     },
 )
 
+database_path = connection.DATABASE_PATH
+storage_root = database_path.parent.parent
+storage_root.mkdir(exist_ok=True)
+app.extensions["storage_ownership"] = own_storage(storage_root)
 initialize_database()
 limits = ImportLimits(max_file_bytes=int(os.environ.get("DATASET_MAX_FILE_BYTES", "100000000")))
 settings = ApplicationSettings(upload_ceiling=limits.max_file_bytes)
@@ -56,7 +62,13 @@ jobs = AgentJobs()
 app.register_blueprint(agent_api(agent, LOCAL_ORIGINS, jobs=jobs))
 app.register_blueprint(bi_api(BusinessIntelligence(storage, agent), manager, jobs, LOCAL_ORIGINS))
 app.register_blueprint(reports_api(ExecutiveReports(storage, settings=settings), LOCAL_ORIGINS))
-app.register_blueprint(settings_api(settings, ManagedStorage(), LOCAL_ORIGINS))
+reset = ApplicationReset(storage_root, get_connection, manager, jobs, database_name=database_path.name)
+try:
+    reset.recover()
+except ImportValidationError as error:
+    app.logger.warning("Application reset recovery needs attention (%s)", error.code)
+app.wsgi_app = protect_requests(app.wsgi_app, reset)
+app.register_blueprint(settings_api(settings, ManagedStorage(), LOCAL_ORIGINS, reset=reset))
 
 
 @app.get("/api/v1/health")
@@ -72,7 +84,7 @@ def health():
         return jsonify({
             "success": True,
             "data": {
-                "application": "AI Business Analyst",
+                "application": APP_IDENTITY["name"],
                 "version": APP_VERSION,
                 "backend": "online",
                 "database": "connected"

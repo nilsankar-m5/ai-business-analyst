@@ -37,6 +37,12 @@ The initial target is a browser-based application running locally, with no requi
 
 ## Development setup
 
+For the planned Windows ZIP release, see [README.txt](README.txt), the [Windows installation guide](docs/windows-release.md), the [user guide](docs/user-guide.md) and [troubleshooting](docs/troubleshooting.md). The release workflow uses `setup.bat`, `start.bat` and `stop.bat`.
+
+Settings → Housekeeping provides Clear Cache, Workspace Reset and Factory Reset. Back up or export important data before confirming an irreversible reset. [Housekeeping and local data](docs/user-guide.md#workspace-and-backup)
+
+Copyright © 2026 H Nilsankar Singha. All rights reserved. The Engineer approved the [proprietary application license](LICENSE) and found no explicit mandatory open-source condition in the competition requirements reviewed. Independent verification of the complete competition terms remains unavailable. [Third-party notices and dependency inventory](THIRD-PARTY-NOTICES.md)
+
 Use Windows PowerShell with Node.js 24.22.1, npm 12.2.3 and Python 3.14.9, the versions verified for this checkpoint.
 
 In a terminal at the repository root, create the backend virtual environment and start Flask.

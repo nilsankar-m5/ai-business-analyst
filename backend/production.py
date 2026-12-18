@@ -2,11 +2,11 @@
 
 from waitress import serve
 
-from app import app, storage
+from app import app, reset, storage
 
 
 def main():
-    removed = storage.recover_unpublished(staging_only=True)
+    removed = storage.recover_unpublished(staging_only=True) if not reset.pending else 0
     if removed:
         app.logger.warning("Recovered %d abandoned dataset staging files", removed)
     # Concurrent workers keep status and cancellation available during SSE.

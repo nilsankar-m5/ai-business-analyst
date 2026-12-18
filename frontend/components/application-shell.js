@@ -12,6 +12,8 @@ import { WorkspaceSelection } from "@/components/datasets/workspace-context";
 import { ShellControlsContext } from "./shell-controls";
 import { motionTransition } from "@/lib/motion-config";
 import { getNavigationItem, navigation } from "@/lib/navigation";
+import { applicationIdentity as identity, applicationVersion } from "@/lib/application-identity";
+import { AboutDialog } from "./about";
 
 const narrowQuery = "(width < 48rem)";
 
@@ -117,16 +119,19 @@ function Header({ item }) {
   );
 }
 
-function Footer() {
+function Footer({ onOpenAbout }) {
   return (
     <footer className="mx-4 mt-auto flex flex-wrap justify-between gap-x-4 gap-y-2 border-t border-outline pt-4 pb-8 text-xs leading-[18px] text-muted sm:mx-8 sm:pb-9">
       <div>
-        <p className="font-medium">An initiative of Nilsankar&apos;s Lab</p>
-        <p className="mt-0.5">Explore. Experiment. Discover.</p>
+        <p className="font-medium">An initiative of {identity.brand}</p>
+        <p className="mt-0.5">{identity.tagline}</p>
       </div>
       <div className="ml-auto min-w-0 text-right">
-        <a href="https://nilsankar.vercel.app/" target="_blank" rel="noopener noreferrer" className="break-all text-link hover:underline">https://nilsankar.vercel.app/</a>
-        <p className="mt-0.5">v{process.env.NEXT_PUBLIC_APP_VERSION}</p>
+        <a href={identity.website} target="_blank" rel="noopener noreferrer" className="break-all text-link hover:underline">{identity.website}</a>
+        <div className="mt-0.5 flex justify-end gap-2">
+          <span>{applicationVersion}</span><span aria-hidden="true">|</span>
+          <button type="button" aria-haspopup="dialog" className="text-link hover:underline" onClick={onOpenAbout}>About</button>
+        </div>
       </div>
     </footer>
   );
@@ -143,6 +148,7 @@ function Shell({ children }) {
   const collapsed = preference ?? narrow;
   const reducedMotion = useReducedMotion();
   const [connectionOpen, setConnectionOpen] = useState(false);
+  const [aboutOpen, setAboutOpen] = useState(false);
   const openConnection = () => setConnectionOpen(true);
   const navigationReady = useRef(false);
 
@@ -169,9 +175,10 @@ function Shell({ children }) {
             <WorkspaceSelection>{children}</WorkspaceSelection>
           </ShellControlsContext.Provider>
         </main>
-        <Footer />
+        <Footer onOpenAbout={() => setAboutOpen(true)} />
       </div>
       {connectionOpen && <AiConnection onClose={() => setConnectionOpen(false)} />}
+      {aboutOpen && <AboutDialog onClose={() => setAboutOpen(false)} />}
     </motion.div>
   );
 }

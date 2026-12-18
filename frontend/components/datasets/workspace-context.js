@@ -1,9 +1,12 @@
 "use client";
 
-import { createContext, useContext, useSyncExternalStore } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
+
+import { workspaceRequest } from "@/lib/api/workspace";
 
 const KEY = "aba.dataset-selection";
 const EVENT = "aba:dataset-selection";
+const RESET = "aba.workspace-reset";
 const WorkspaceContext = createContext(null);
 const empty = {};
 
@@ -48,7 +51,59 @@ function parseSelection(value) {
   }
 }
 
+export function refreshAfterReset() {
+  setSelection(empty);
+  try {
+    window.localStorage.setItem(RESET, window.crypto.randomUUID());
+  } catch {
+    // Current-tab refresh still clears the entire React workspace.
+  }
+  window.location.replace("/");
+}
+
 export function WorkspaceSelection({ children }) {
+  useEffect(() => {
+    let revision = null;
+    let checking = false;
+    const controller = new AbortController();
+
+    async function checkRevision() {
+      if (checking || document.hidden) return;
+      checking = true;
+      try {
+        const status = await workspaceRequest("/settings/reset", { signal: controller.signal });
+        if (controller.signal.aborted || status.revision == null) return;
+        if (revision != null && revision !== status.revision) {
+          setSelection(empty);
+          window.location.replace("/");
+        }
+        revision = status.revision;
+      } catch {
+        // The regular workspace requests already surface API outages.
+      } finally {
+        checking = false;
+      }
+    }
+
+    function onStorage(event) {
+      if (event.key === RESET) window.location.replace("/");
+    }
+    function onRestore(event) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("storage", onStorage);
+    window.addEventListener("pageshow", onRestore);
+    window.addEventListener("focus", checkRevision);
+    const interval = window.setInterval(checkRevision, 5000);
+    checkRevision();
+    return () => {
+      controller.abort();
+      window.clearInterval(interval);
+      window.removeEventListener("focus", checkRevision);
+      window.removeEventListener("storage", onStorage);
+      window.removeEventListener("pageshow", onRestore);
+    };
+  }, []);
   const selected = useSyncExternalStore(subscribe, getSelection, () => "");
   return <WorkspaceContext.Provider value={{ selection: parseSelection(selected), setSelection }}>
     {children}

@@ -101,6 +101,10 @@ class ApplicationIdentity(Contract):
     brand: str
     tagline: str
     website: str
+    copyright_holder: str
+    copyright_year: int
+    rights_notice: str
+    license_summary: str
     version: str
     python: str
     sqlite: str
@@ -109,7 +113,6 @@ class ApplicationIdentity(Contract):
 
 def application_identity():
     return ApplicationIdentity(
-        name="AI Business Analyst", brand="Nilsankar's Lab", tagline="Explore. Experiment. Discover.",
-        website="https://nilsankar.vercel.app/", version=config.APP_VERSION,
+        **config.APP_IDENTITY, version=config.APP_VERSION,
         python=platform.python_version(), sqlite=sqlite3.sqlite_version, platform=platform.system(),
     )

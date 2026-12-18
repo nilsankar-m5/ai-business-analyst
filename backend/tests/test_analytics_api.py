@@ -120,6 +120,7 @@ def test_restart_historical_snapshot_unavailable_and_source_integrity(app_module
     problem(execute(client, wrong, columns=["cogs"]), 422, "INVALID_ANALYTICAL_COLUMN")
     assert result(execute(client, wrong, columns=["revenue"]), 201)["version_number"] == 2
 
+    app_module.app.extensions["storage_ownership"].close()
     spec = importlib.util.find_spec("app")
     restarted = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(restarted)

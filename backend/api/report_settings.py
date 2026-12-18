@@ -1,6 +1,7 @@
 """Versioned local endpoints for executive reports and application settings."""
 
 from threading import BoundedSemaphore
+from typing import Literal
 from uuid import UUID
 
 from flask import Blueprint, Response, request
@@ -9,6 +10,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 
 from analytics.contracts import Contract, DatasetScope
 from api.responses import domain_error, local_action, not_found, ok, query_fields, register_errors
+from services.application_reset import Operation
 from services.application_settings import ExportFormat, PreferenceUpdate, SettingsError, application_identity, privacy_information
 from services.import_validation import ImportValidationError
 from services.managed_storage import StorageError
@@ -37,6 +39,15 @@ class Confirmation(Contract):
 
 class CacheConfirmation(Confirmation):
     confirmation_id: UUID
+
+
+class ResetPreview(Contract):
+    operation: Operation
+
+
+class ResetConfirmation(ResetPreview):
+    confirmation_id: UUID
+    phrase: Literal["RESET"]
 
 
 def body(contract):
@@ -131,7 +142,7 @@ def reports_api(service, origins):
     return api
 
 
-def settings_api(preferences, storage, origins):
+def settings_api(preferences, storage, origins, *, reset=None):
     api = local_blueprint("settings", origins)
 
     @api.errorhandler(SettingsError)
@@ -163,6 +174,20 @@ def settings_api(preferences, storage, origins):
     def cleanup():
         confirmation = body(CacheConfirmation)
         return ok(storage.cleanup(confirmation.confirmation_id, confirmed=confirmation.confirmed).model_dump(mode="json"))
+
+    if reset is not None:
+        @api.get("/reset")
+        def reset_status():
+            return ok(reset.status())
+
+        @api.post("/reset/preview")
+        def reset_preview():
+            return ok(reset.preview(body(ResetPreview).operation))
+
+        @api.post("/reset/execute")
+        def reset_execute():
+            confirmation = body(ResetConfirmation)
+            return ok(reset.execute(confirmation.operation, confirmation.confirmation_id))
 
     @api.get("/privacy")
     def privacy():

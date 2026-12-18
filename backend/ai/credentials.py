@@ -212,6 +212,11 @@ class CredentialStore:
             self._warning = None
             return self.status()
 
+    def forget_after_reset(self):
+        with self._lock:
+            self._session = self._environment = None
+            self._warning = None
+
     def remove(self):
         with self._lock:
             self._delete_file()

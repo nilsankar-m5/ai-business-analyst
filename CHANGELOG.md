@@ -12,7 +12,8 @@ The initial release awaits clean-machine Windows acceptance, release component i
 - Deterministic statistics, KPIs, trends, comparisons, charts and saved analytical evidence.
 - Optional Ollama and explicitly authorized OpenAI connections, with a version-scoped AI Consultant and validated findings.
 - Four business intelligence workflows, executive reports, and HTML, Markdown and JSON exports with browser printing.
-- Persistent application settings, managed storage overview and confirmed disposable-cache cleanup.
+- Persistent application settings, managed storage overview and confirmed disposable-cache cleanup under Settings → Housekeeping. Workspace and Factory Reset use typed confirmation and durable recovery for managed data.
+- Engineer-approved proprietary application license, available from About alongside the third-party notices.
 - A Windows-compatible loopback Waitress launcher and consistent application version display.
 
 ### Fixed
