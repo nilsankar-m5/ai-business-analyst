@@ -409,14 +409,14 @@ Codex encountered a workspace permission restriction when attempting to create `
 ## M15 — Release Documentation and Windows Release Candidate
 
 - **Objective:** Deliver a local-first Windows release candidate, user and licensing documentation, verified lifecycle and Housekeeping workflows, and evidence for Engineer handover.
-- **Proposed commit message:** `feat: prepare Windows release candidate and user documentation`
-- **Commit hash:** Pending Engineer action.
-- **Author:** Pending actual commit.
-- **Branch:** `main` at handover.
-- **Commit timestamp:** Pending Engineer action.
-- **Final change statistics:** Pending Engineer action.
-- **Git checkpoint:** Engineer staging, staged validation and commit pending under the AGENTS.md publishing policy.
-- **Remote publishing status:** Pending Engineer action.
+- **Commit message:** `feat: prepare Windows release candidate and user documentation`
+- **Commit hash:** `f12ecaf163457b559631fd9d3fe0387af4d29efc`
+- **Author:** `nilsankar-m5`
+- **Branch:** `main`
+- **Commit timestamp:** 2026-12-18 10:28:51 +0530
+- **Final change statistics:** 60 files changed, 3,074 insertions, 50 deletions.
+- **Git checkpoint:** The Engineer manually staged and committed the milestone under the AGENTS.md publishing policy. Staging, staged whitespace validation and milestone commit creation succeeded.
+- **Remote publishing status:** Pending Engineer push and synchronization.
 - **Engineer approval:** M15.4.1 and M15.5 preparation and reported functional verification approved. M15.6 documentation and stable release acceptance await Engineer review.
 - **Deliverables:** Windows lifecycle scripts and source ZIP architecture, sample and user documentation, approved proprietary license and third-party notices, shared About, and confirmed Clear Cache, Workspace Reset and Factory Reset with protected paths and interruption recovery.
 - **Verification:** The exact v1.0.0 candidate has 158 files and SHA-256 `55c11eea7f959d49a27b5e42149bb8ecb5ec864de8dedae1303c3602a4a3949c`. The actual ZIP passed setup, production startup, browser and no-AI core workflows, reporting and export, ordinary restart persistence, and all three Housekeeping operations in a fresh directory on the existing Windows host. Earlier focused Windows safety regression recorded 68 passes.
