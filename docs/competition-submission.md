@@ -18,6 +18,6 @@ Codex converted the brief into scoped milestones, maintained the Figma workflow 
 - [Codex Evidence Pack and judging-criteria mapping](../codex-evidence/README.md)
 - [Final verification report](final-verification-report.md)
 - [Engineering automation](engineering-automation.md)
-- [Planned stable release](https://github.com/nilsankar-m5/ai-business-analyst/releases/tag/v1.0.0) (pending publication)
+- [Published stable v1.0.0 release](https://github.com/nilsankar-m5/ai-business-analyst/releases/tag/v1.0.0)
 
 Submission remains pending. Confirm the current organizer deadline, submission fields and complete licensing terms before filing. The five evaluation criteria are mapped to actual artifacts in the Evidence Pack.

@@ -1,6 +1,6 @@
 # Ship evidence — Windows v1.0.0 release candidate
 
-M15.5 prepared and verified the source ZIP. The Engineer approved candidate preparation and reported functional verification. Stable publication and final acceptance remain pending.
+M15.5 prepared and verified the source ZIP. The Engineer approved candidate preparation and reported functional verification. This record describes the original candidate. The Engineer subsequently published the same verified ZIP as the stable v1.0.0 release. [Published asset verification](M16.6-task-log.md)
 
 - File `dist/AI-Business-Analyst-v1.0.0.zip` in the local checkout, 361,290 bytes, 158 files.
 - SHA-256 `55c11eea7f959d49a27b5e42149bb8ecb5ec864de8dedae1303c3602a4a3949c`. [Per-file inventory](../06-document/M15.5-archive-inventory.txt)

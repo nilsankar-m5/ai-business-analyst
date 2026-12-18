@@ -432,10 +432,10 @@ Codex encountered a workspace permission restriction when attempting to create `
 - **Commit timestamp:** 2026-12-18 10:59:00 +0530
 - **Final change statistics:** 23 files changed, 1,257 insertions, 1 deletion.
 - **Git checkpoint:** The Engineer manually staged and committed the milestone under the AGENTS.md publishing policy. Staging and milestone commit creation succeeded, and staged whitespace validation passed.
-- **Remote publishing status:** Pending Engineer push and synchronization.
-- **GitHub-hosted CI verification:** Pending.
-- **Stable release publication:** Pending M16.6.
+- **Remote publishing status:** Engineer push verified. Published release commit `80e59b85a3f6d807a7ed707e4729142126e4a0ec`.
+- **GitHub-hosted CI verification:** [Run 50232808345](https://github.com/nilsankar-m5/ai-business-analyst/actions/runs/50232808345) passed 418 tests with zero failures and zero skips.
+- **Stable release publication:** The Engineer published [v1.0.0](https://github.com/nilsankar-m5/ai-business-analyst/releases/tag/v1.0.0) at 2026-12-18 05:48:11 UTC. Both downloaded assets passed integrity verification.
 - **Verification:** Engineer-approved CONDITIONAL PASS. 418 automated tests passed with zero failures and zero skips. ESLint, production build, dependency consistency, all twelve routes, extracted ZIP verification and all three Housekeeping operations passed. The 158-file archive matched source and recorded SHA-256.
 - **Deliverables:** Local engineering and packaging automation, Windows CI workflow, eight-stage evidence index, submission materials, stable release notes and distribution checksum.
-- **Open items:** GitHub-hosted CI execution, independent clean-machine Windows and native print-dialog verification, live paid OpenAI inference, stable publication and competition submission.
-- **Evidence:** [M16.1–M16.2 automation](08-automate/M16.1-M16.2-task-log.md) · [M16.3 verification](04-test/M16.3-task-log.md) · [M16.4–M16.5 handover](07-ship/M16.4-M16.5-task-log.md)
+- **Open items:** Independent clean-machine Windows acceptance, native print-dialog verification, live paid OpenAI inference and competition submission.
+- **Evidence:** [M16.1–M16.2 automation](08-automate/M16.1-M16.2-task-log.md) · [M16.3 verification](04-test/M16.3-task-log.md) · [M16.4–M16.5 handover](07-ship/M16.4-M16.5-task-log.md) · [M16.6 publication verification](07-ship/M16.6-task-log.md)

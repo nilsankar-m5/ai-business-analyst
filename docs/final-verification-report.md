@@ -40,4 +40,4 @@ The production launch was loopback-only. A foreign-origin write was rejected wit
 - **Medium, environment coverage.** No independent clean Windows machine or VM was available. The fresh extraction used existing tools and package caches.
 - **Low, print acceptance.** Chromium PDF generation passed. Native print-dialog behavior remains unverified in the available browser harness.
 - **Informational, optional AI coverage.** No live paid OpenAI inference was authorized. Live local model behavior depends on the model and available output budget.
-- **Informational, publication requirements.** GitHub-hosted CI and independent verification of complete competition licensing terms remain open.
+- **Informational, publication requirements.** Independent verification of complete competition licensing terms remains open. Hosted CI subsequently passed 418 tests with no failures or skips, and both published release assets passed post-publication checks. [M16.6 verification](../codex-evidence/07-ship/M16.6-task-log.md)

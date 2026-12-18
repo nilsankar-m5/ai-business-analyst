@@ -28,4 +28,4 @@ Copyright © 2026 H Nilsankar Singha. All rights reserved. Original application 
 
 Download `AI-Business-Analyst-v1.0.0.zip` and `SHA256SUMS.txt` together. Compare the output of `Get-FileHash -Algorithm SHA256 -LiteralPath .\AI-Business-Analyst-v1.0.0.zip` with the checksum file before extracting. Expected size is **361,290 bytes** and SHA-256 is `55c11eea7f959d49a27b5e42149bb8ecb5ec864de8dedae1303c3602a4a3949c`.
 
-[Planned v1.0.0 release page](https://github.com/nilsankar-m5/ai-business-analyst/releases/tag/v1.0.0) (pending publication)
+[Official v1.0.0 Release](https://github.com/nilsankar-m5/ai-business-analyst/releases/tag/v1.0.0)
